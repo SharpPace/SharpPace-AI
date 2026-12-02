@@ -1,0 +1,165 @@
+
+# PHASE 1 — DJANGO PROJECT FOUNDATION
+
+**Objective:** Establish the core Django application and database foundation before implementing business functionality.
+
+Each task must follow the mandatory TDD process.
+
+### Task 1.01 — Django project bootstrap
+
+**Scope:**
+
+- Define project package structure.
+- Define settings organisation.
+- Define URL configuration.
+- Define WSGI and ASGI entry points.
+- Define environment configuration.
+- Define application registration.
+- Define database configuration.
+- Define logging configuration.
+- Define health-check strategy.
+
+**TDD:**
+
+- Identify configuration and application-startup tests.
+- Write tests first.
+- Run initial tests.
+- Present all configuration and backend implementation files in Markdown.
+- Obtain approval.
+- Manually incorporate approved code.
+- Run tests again.
+
+### Task 1.02 — Shared backend utilities
+
+**Scope:**
+
+- Shared exception strategy.
+- Standard API error structure.
+- Common validation utilities.
+- Shared constants.
+- Common response conventions.
+- Reusable pagination conventions.
+- Common timestamp handling.
+
+Do not create abstractions without a real use case.
+
+### Task 1.03 — Database foundation
+
+**Scope:**
+
+- PostgreSQL connection.
+- Database settings.
+- Connection handling.
+- Transaction conventions.
+- Database health checks.
+- Test database configuration.
+- Migration conventions.
+
+### Task 1.04 — Custom user model
+
+**This task must be completed before implementing dependent identity and tenant models.**
+
+**Scope:**
+
+- Determine user identity strategy.
+- Define primary key.
+- Define login identifier.
+- Define email uniqueness.
+- Define normalisation rules.
+- Define password handling.
+- Define active and inactive status.
+- Define staff and superuser behaviour.
+- Define creation and update timestamps.
+- Define manager behaviour.
+- Define validation.
+- Define indexes and constraints.
+- Define compatibility with Django authentication.
+- Define admin integration.
+
+**Required tests:**
+
+- User creation.
+- Required-field validation.
+- Unique identifier.
+- Email handling.
+- Password hashing.
+- Invalid password behaviour.
+- Active and inactive status.
+- Superuser creation.
+- Manager behaviour.
+- Database constraints.
+
+**Implementation boundary:**
+
+The agent writes all user-model tests in the IDE first. It then presents the complete model, manager, configuration and any required supporting files in Markdown.
+
+The project owner approves and manually incorporates the backend implementation.
+
+### Task 1.05 — Shared base model conventions
+
+Define and implement, subject to approval:
+
+- Primary-key convention.
+- Created timestamp.
+- Updated timestamp.
+- Soft deletion policy where required.
+- Audit-compatible metadata.
+- Shared model behaviour.
+
+Do not force every model to inherit unnecessary fields or behaviours.
+
+### Task 1.06 — Application module structure
+
+Define the Django applications and their responsibilities.
+
+Proposed domain boundaries:
+
+- `accounts`
+- `organisations`
+- `permissions`
+- `agents`
+- `knowledge`
+- `conversations`
+- `support`
+- `integrations`
+- `audit`
+- `analytics`
+- `core`
+
+The final app names and boundaries must be reviewed before creation.
+
+### Task 1.07 — Backend error handling
+
+Define:
+
+- Domain exceptions.
+- Validation errors.
+- Authentication errors.
+- Permission errors.
+- Not-found errors.
+- Conflict errors.
+- Internal errors.
+- Safe error responses.
+- Logging behaviour.
+
+### Task 1.08 — Logging and observability foundation
+
+Define:
+
+- Structured logging.
+- Correlation identifiers.
+- Request identifiers.
+- Error logging.
+- Sensitive-data redaction.
+- Log levels.
+- Health checks.
+
+### Phase 1 acceptance criteria
+
+- Django application structure is approved.
+- Custom user model is implemented by the project owner.
+- Database configuration is verified.
+- Shared conventions are consistent.
+- Initial backend tests pass.
+- No business modules are built on an unstable foundation.
+
