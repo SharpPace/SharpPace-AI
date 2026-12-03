@@ -29,6 +29,8 @@ Each task must follow the mandatory TDD process.
 - Manually incorporate approved code.
 - Run tests again.
 
+**Approved record:** see `phase-01-spec.md` (Task 1.01). Status: Verification passed (`docs/engineering/task-status.md`).
+
 ### Task 1.02 — Shared backend utilities
 
 **Scope:**

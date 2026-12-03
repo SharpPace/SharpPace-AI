@@ -378,13 +378,13 @@ Configuration is written here. Files are created in Phase 1 (backend) and Phase 
 
 Each service keeps its test configuration in its own `pyproject.toml`, under `[tool.pytest.ini_options]`. No separate `pytest.ini`, so there is one config file per service (phase-00-spec.md, Part B section 2).
 
-Backend (`backend/pyproject.toml`), proposed:
+Backend (`backend/app/pyproject.toml`), proposed:
 
 ```toml
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "config.settings.test"
+DJANGO_SETTINGS_MODULE = "app_settings.settings.test"
 python_files = ["test_*.py"]
-testpaths = ["app"]
+testpaths = ["core"]  # add each feature app here when its phase starts
 addopts = "--reuse-db --strict-markers -ra"
 filterwarnings = ["error"]
 markers = [
@@ -395,9 +395,9 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["app"]
+source = ["."]
 branch = true
-omit = ["*/migrations/*", "*/tests/*"]
+omit = ["*/migrations/*", "*/tests/*", "manage.py"]
 
 [tool.coverage.report]
 fail_under = 80
