@@ -46,8 +46,8 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
 | 1.01 | Django project bootstrap | Completed | — | Proposal approved and incorporated; proposal file removed after completion; approved record in phases/phase-01-django-project-foundation/phase-01-spec.md. pytest backend/app core/tests/test_project_bootstrap.py: 29 collected, 29 passed. Compose: /health/ returns 200 {"status": "ok"} with Postgres on host port 5433 (5432 is held by the local PostgreSQL install and by a Docker WSL port forwarder). Jira ID not yet provided |
-| 1.02 | Shared backend utilities | Approved for manual incorporation | — | Tests in core/tests/test_shared_utilities.py. Proposal: docs/engineering/proposals/task-1.02-shared-utilities.md (owner decisions in section 10; 500 message wording updated). Verification pending after incorporation |
-| 1.03 | Database foundation | Planned | — |  |
+| 1.02 | Shared backend utilities | Approved for manual incorporation | — | Tests in core/tests/test_shared_utilities.py. Proposal removed from working tree; last version in commit d15b928 (owner decisions in phase-01-spec.md, Task 1.02; 500 message wording updated). Verification pending after incorporation |
+| 1.03 | Database foundation | Completed | — | Proposal approved and incorporated; proposal file removed after completion; approved record in phases/phase-01-django-project-foundation/phase-01-spec.md. Host helper scripts/run-backend-tests.ps1. pytest (full core suite): 76 collected, 76 passed, coverage 100%. /health/db/ readiness probe added. Jira ID not yet provided |
 | 1.04 | Custom user model | Planned | — |  |
 | 1.05 | Shared base model conventions | Planned | — |  |
 | 1.06 | Application module structure | Planned | — |  |

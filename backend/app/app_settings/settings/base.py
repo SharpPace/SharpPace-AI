@@ -9,6 +9,8 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from app_settings.settings.database import database_settings
+
 BASE_DIR = Path(__file__).resolve().parents[2]  # backend/app
 
 
@@ -76,15 +78,7 @@ TEMPLATES = [
 ]
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("POSTGRES_DB", "sharppace"),
-        "USER": os.environ.get("POSTGRES_USER", "sharppace"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
-        "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
-        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-        "CONN_MAX_AGE": 60,
-    }
+    "default": database_settings(os.environ),
 }
 
 AUTH_PASSWORD_VALIDATORS = [

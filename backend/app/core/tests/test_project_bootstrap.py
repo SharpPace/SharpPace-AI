@@ -230,16 +230,20 @@ def test_database_engine_is_postgresql():
 
 # noinspection PyTypeChecker
 def test_database_reads_postgres_environment_variables():
+    # Task 1.03: Postgres env names live in database.py, not base.py.
+    database = importlib.import_module("app_settings.settings.database")
     base = importlib.import_module("app_settings.settings.base")
-    source = Path(base.__file__).read_text(encoding="utf-8")
+    database_source = Path(database.__file__).read_text(encoding="utf-8")
+    base_source = Path(base.__file__).read_text(encoding="utf-8")
     for name in (
-            "POSTGRES_HOST",
-            "POSTGRES_PORT",
-            "POSTGRES_DB",
-            "POSTGRES_USER",
-            "POSTGRES_PASSWORD",
+        "POSTGRES_HOST",
+        "POSTGRES_PORT",
+        "POSTGRES_DB",
+        "POSTGRES_USER",
+        "POSTGRES_PASSWORD",
     ):
-        assert name in source
+        assert name in database_source
+        assert name not in base_source
 
 
 def test_env_file_is_ignored_by_git():

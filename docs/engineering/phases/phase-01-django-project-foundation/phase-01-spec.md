@@ -17,3 +17,22 @@ Scope and task list: `PHASE-01.md`. This file holds the approved records and dec
 - Verification: `pytest core/tests/test_project_bootstrap.py` from `backend/app/` gives 29 collected, 29 passed, 0 failed, 0 skipped. The Compose stack builds and runs, and `/health/` returns HTTP 200.
 - Compose Postgres host port is 5433, because the local PostgreSQL install holds 5432.
 - Status: Verification passed (`docs/engineering/task-status.md`).
+
+## Task 1.02 — Shared backend utilities
+
+**Approved record (proposal removed from the working tree; last version in commit `d15b928`, owner decisions in its section 10):**
+
+- Timestamp handling: Django `timezone.now()` with `USE_TZ = True` and `TIME_ZONE = "UTC"` in `base.py`. No wrapper module. Created and updated timestamp fields belong to Task 1.05 (shared base model conventions).
+- Status: timestamp scope complete (owner confirmed). Other 1.02 items are tracked in `docs/engineering/task-status.md`.
+
+## Task 1.03 — Database foundation
+
+**Approved record (proposal removed after completion; owner decisions locked 2026-03-12):**
+
+- PostgreSQL settings: pure function `database_settings(environ)` in `app_settings/settings/database.py`. `base.py` calls it with `os.environ`. Host, port, name, and user have Compose-matching defaults. `POSTGRES_PASSWORD` has no default and must be non-empty in every environment, including tests.
+- Connection handling: `CONN_MAX_AGE = 60`, `CONN_HEALTH_CHECKS = True`.
+- Transactions: `ATOMIC_REQUESTS = False` (explicit). Open `transaction.atomic()` in service code when needed. No shared helper in 1.03.
+- Health: `core/database.check_database()` runs `SELECT 1`, returns a boolean, never raises, never logs or returns connection details. Exposed at anonymous `GET /health/db/` (`ok` / `unavailable` only). Network restriction of the probe is infra; rate limiting is a candidate for Task 1.08.
+- Test database: pytest-django `test_<name>`; vendor must be PostgreSQL.
+- Migrations: no models and no migrations in 1.03. `DEFAULT_AUTO_FIELD` remains `BigAutoField`. Host-side helper: `scripts/run-backend-tests.ps1` (loads `.env`, Compose port 5433).
+- Verification: `.\scripts\run-backend-tests.ps1` — 76 collected, 76 passed, 0 failed, coverage 100%. Status: Completed (`docs/engineering/task-status.md`).

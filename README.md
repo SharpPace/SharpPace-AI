@@ -24,7 +24,7 @@ Then:
 docker compose up -d
 ```
 
-The API is at `http://127.0.0.1:8000/`. Health check: `http://127.0.0.1:8000/health/`. Postgres is on host port 5433, Redis on 6379.
+The API is at `http://127.0.0.1:8000/`. Liveness: `http://127.0.0.1:8000/health/`. Readiness: `http://127.0.0.1:8000/health/db/`. Postgres is on host port 5433, Redis on 6379.
 
 Stop everything with `docker compose down`.
 
@@ -46,7 +46,14 @@ Set `POSTGRES_PASSWORD` and any other `POSTGRES_*` values to match your `.env`. 
 
 ### Run the tests
 
-From `backend/app/`:
+`POSTGRES_PASSWORD` is required (no default). Settings do not load `.env` automatically. On Windows, prefer the host-side helper (loads repo-root `.env`, points at Compose Postgres on `127.0.0.1:5433`, runs with coverage):
+
+```
+.\scripts\run-backend-tests.ps1
+.\scripts\run-backend-tests.ps1 core/tests/test_database_foundation.py -v
+```
+
+Or from `backend/app/` after exporting the same variables into the shell:
 
 ```
 python -m pytest

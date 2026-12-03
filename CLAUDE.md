@@ -133,7 +133,10 @@ If an MCP is silent on a topic, write in the existing project style, mark the co
 
 ## 10. Commands
 
-Not yet defined. Fill in once the repo contains the backend and frontend. Do not guess commands. Record here: backend test command, frontend test and build commands, Docker Compose up and down, lint and format commands.
+- Backend tests (host, Windows): `.\scripts\run-backend-tests.ps1` (loads repo-root `.env`, Compose Postgres on `127.0.0.1:5433`, runs `pytest --cov` from `backend/app/`). Or from `backend/app/` after exporting env: `python -m pytest` / `python -m pytest --cov`.
+- Backend lint/format (from `backend/app/`): `python -m ruff check .` · `python -m ruff format --check .` · `python -m ruff format .`
+- Docker Compose: `docker compose up -d` · `docker compose up -d postgres` · `docker compose down`. Postgres host port is 5433.
+- Frontend test and build: not yet defined.
 
 ## 11. Memory
 
