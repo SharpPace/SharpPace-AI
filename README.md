@@ -5,3 +5,69 @@ Initial market: SMEs across multiple industries
 MVP focus: Customer support and enquiry handling
 
 ---
+
+## Backend development commands
+
+The Django project root is `backend/app/`. The shared virtual environment is `.venv` at the repo root (Python 3.12).
+
+### Run the stack with Docker Compose
+
+Add this line to your local `.env` once (Compose reads it to start the `django` service by default):
+
+```
+COMPOSE_PROFILES=app
+```
+
+Then:
+
+```
+docker compose up -d
+```
+
+The API is at `http://127.0.0.1:8000/`. Health check: `http://127.0.0.1:8000/health/`. Postgres is on host port 5433, Redis on 6379.
+
+Stop everything with `docker compose down`.
+
+### Run the server locally (without the django container)
+
+Start the database first with `docker compose up -d postgres`. Settings read environment variables and do not load `.env` automatically, so set them in the shell first (PowerShell):
+
+```
+.\.venv\Scripts\Activate.ps1
+cd backend\app
+$env:DJANGO_SETTINGS_MODULE = "app_settings.settings.dev"
+$env:DJANGO_SECRET_KEY = "<dev secret>"
+$env:POSTGRES_HOST = "127.0.0.1"
+$env:POSTGRES_PORT = "5433"
+python manage.py runserver
+```
+
+Set `POSTGRES_PASSWORD` and any other `POSTGRES_*` values to match your `.env`. Do not commit real values.
+
+### Run the tests
+
+From `backend/app/`:
+
+```
+python -m pytest
+python -m pytest core/tests/test_project_bootstrap.py -v
+python -m pytest --cov
+```
+
+Inside the container: `docker compose --profile app run --rm django python -m pytest`. Coverage must stay at or above 80% (`fail_under` in `backend/app/pyproject.toml`).
+
+### Lint and format
+
+From `backend/app/`:
+
+```
+ruff check .
+ruff format --check .
+ruff format .
+```
+
+The last command applies formatting. The first two only report.
+
+### Migrations
+
+Do not run `makemigrations` in the shared branch without approval. Migrations are proposed in Markdown first (`CLAUDE.md` §4, step 10). Django's built-in migrations apply on first use of the database.
