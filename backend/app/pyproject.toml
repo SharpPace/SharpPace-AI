@@ -1,0 +1,38 @@
+[project]
+name = "sharppace-backend"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "app_settings.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["core"]  # add each feature app here when its phase starts
+addopts = "--reuse-db --strict-markers -ra"
+filterwarnings = ["error"]
+markers = [
+    "unit: fast tests with no database and no network",
+    "integration: tests that need the Compose services (PostgreSQL, Redis)",
+    "security: authentication, permission, tenant-isolation and forged-ID cases",
+    "slow: tests that take more than about 2 seconds",
+]
+
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["*/migrations/*", "*/tests/*", "manage.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "S", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*.py" = ["S101"]  # assert is the test mechanism in test modules
+"app_settings/settings/*.py" = ["F403", "F405"]  # settings star-import base by design

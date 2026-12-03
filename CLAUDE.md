@@ -127,13 +127,16 @@ If an MCP is silent on a topic, write in the existing project style, mark the co
 - Never silently change an approved design.
 - Report test and build results exactly as they are. Do not mark work complete without evidence.
 - Commit or push only when asked. Branch from `main`. Never commit to `main` directly.
-- Task proposals go in their own file under `docs/engineering/` until approved, then merge into the phase spec (phase-00-spec.md, Part B section 6).
+- Task proposals go in their own file under `docs/engineering/` until approved, then merge into the owning phase file (for Phase 1 scope, `docs/engineering/phases/phase-01-django-project-foundation/PHASE-01.md`, and Phase 1 approved records, `phase-01-spec.md` in the same folder; for Phase 0 foundation conventions, `phase-00-spec.md`).
 - Keep `docs/` accurate when work changes them. Task status lives only in `docs/engineering/task-status.md`: update it in the same change that moves a task (roadmap section 14 states).
 - Do not add dependencies not listed in the approved stack without approval.
 
 ## 10. Commands
 
-Not yet defined. Fill in once the repo contains the backend and frontend. Do not guess commands. Record here: backend test command, frontend test and build commands, Docker Compose up and down, lint and format commands.
+- Backend tests (host, Windows): `.\scripts\run-backend-tests.ps1` (loads repo-root `.env`, Compose Postgres on `127.0.0.1:5433`, runs `pytest --cov` from `backend/app/`). Or from `backend/app/` after exporting env: `python -m pytest` / `python -m pytest --cov`.
+- Backend lint/format (from `backend/app/`): `python -m ruff check .` · `python -m ruff format --check .` · `python -m ruff format .`
+- Docker Compose: `docker compose up -d` · `docker compose up -d postgres` · `docker compose down`. Postgres host port is 5433.
+- Frontend test and build: not yet defined.
 
 ## 11. Memory
 
