@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "core",
+    "user",
 ]
 
 MIDDLEWARE = [
@@ -124,3 +125,5 @@ LOGGING = {
     },
     "root": {"handlers": ["console"], "level": LOG_LEVEL},
 }
+
+AUTH_USER_MODEL = "user.User"

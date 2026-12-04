@@ -156,6 +156,27 @@ Define:
 - Log levels.
 - Health checks.
 
+### Task 1.09 — Google sign-in (added by project owner)
+
+Define:
+
+- Sign-in approach: Google ID-token verification on the backend (preferred) or django-allauth socialaccount. Decision needed before design.
+- Social account link model: provider, provider subject (Google `sub`), user foreign key, unique on provider and subject.
+- Account linking rules: no automatic linking to an existing password account by email unless the owner approves the takeover risk.
+- Token verification: issuer, audience (client ID), expiry, and `email_verified`.
+- Client ID and secret stored in the secrets manager, never in code.
+- Relationship to the token strategy (Task 2.01). Depends on that decision.
+- Frontend sign-in flow (Task 10.03 consumes it).
+
+Required tests:
+
+- Valid Google ID token creates or signs in the linked user.
+- Wrong audience, wrong issuer, expired token, and unverified email are rejected.
+- A forged or altered token is rejected.
+- Existing password account is not linked by email without approval.
+- Unauthenticated and inactive-user cases.
+- Sign-in events are audited without storing tokens.
+
 ### Phase 1 acceptance criteria
 
 - Django application structure is approved.

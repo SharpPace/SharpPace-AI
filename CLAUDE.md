@@ -41,7 +41,7 @@ The roadmap governs backend work. It differs from the Amos packs, which describe
 3. Write a test plan: behaviour, files, cases, security and permission cases, expected failures.
 4. Write tests in the IDE. Tests are the only backend files I may create or edit directly.
 5. Run them and report: command, discovered, passed, failed, skipped, failure reasons.
-6. Propose the implementation in Markdown in the conversation. Include every file in full, with exact paths, dependencies, database impact, security impact, and a test-mapping table. Do not use placeholders or ellipses.
+6. Before writing any proposal, complete the source check in section 8a. Then write the proposal as a Markdown file in `docs/engineering/proposals/task-<id>-proposal.md` and summarise it in the conversation. Include every file in full, with exact paths, dependencies, database impact, security impact, and a test-mapping table. Do not use placeholders or ellipses. List every source consulted and what it changed.
 7. End with `AWAITING PROJECT-OWNER APPROVAL — DO NOT IMPLEMENT DIRECTLY IN IDE.` Then wait.
 8. After the owner incorporates the code, rerun tests and report actual results. If a test fails because of implementation, propose a corrected full file and wait.
 9. Never modify backend application code to make tests pass. Never delete valid tests. Never weaken security checks.
@@ -50,7 +50,7 @@ The roadmap governs backend work. It differs from the Amos packs, which describe
 ## 5. Process: frontend
 
 - Frontend changes may be made directly in the IDE.
-- Plan first and wait for approval on any page, form, table, hook, or component change.
+- Plan first and wait for approval on any page, form, table, hook, or component change. Every frontend plan starts with the source check in section 8a, including `mui-mcp` for any MUI component.
 - Write tests and run the build only when asked.
 - Every screen needs loading, empty, error, and success states.
 - Enforce RBAC in the UI for display only. The backend is the authority.
@@ -102,7 +102,7 @@ Backend (Django and FastAPI):
 | FastAPI/Pydantic style | `amos-remote` → `AmosFastapi` |
 | LangGraph / agent graphs | `amos-remote` → `AmosLanggraph` |
 | React / Vite / frontend structure | `amos-remote` → `AmosFrontend` |
-| MUI components and styling | `amos-remote` → `AmosMui` and `mui-mcp` (current API) |
+| MUI components and styling | **Both** `amos-remote` → `AmosMui` **and** `mui-mcp` (current API). Never one without the other. |
 | Terraform and deploy | `amos-remote` → `AmosTerraform` |
 | Production AI practices | `amos-remote` → `AmosProduction` |
 | Library API correctness | Context7 (`resolve-library-id`, then `query-docs`) at the pinned version |
@@ -118,6 +118,21 @@ Rules:
 - Use Context7 for any library API the code calls. Skip it for pure internal logic.
 - If a pack suggests a better approach, put it in the plan as a proposal. Do not apply it without approval.
 
+### 8a. Mandatory source check before any proposal or plan
+
+Before writing a proposal, plan, test plan, or implementation for any backend, frontend, AI service, or infrastructure task, do all of the following. Skipping this step is a process defect.
+
+1. **Amos pack for the area.** Call `amos-remote` `list_doc_sources`, then `fetch_docs` on the matching pack's `llms.txt` and on the files that match the task. Packs by area:
+   - Django models, views, serializers, auth, settings, tests: `AmosDrf` (include `amos-drf-workflow-tdd.md`, `amos-drf-model-patterns.md`, `amos-drf-auth-permissions.md`, `amos-drf-testing.md`, `amos-drf-recommendations.md`).
+   - FastAPI and Pydantic: `AmosFastapi`. LangGraph: `AmosLanggraph`. Production AI: `AmosProduction`.
+   - React, Vite, frontend structure: `AmosFrontend`. MUI: `AmosMui`.
+   - Terraform and deployment: `AmosTerraform`.
+2. **MUI (every MUI task).** Both `AmosMui` and `mui-mcp` (`useMuiDocs` or `fetchDocs`). Neither replaces the other.
+3. **Context7 for every library the code calls.** `resolve-library-id`, then `query-docs` at the pinned version from the lockfile or `requirements`. Do not rely on memory for API details.
+4. **Record the result in the proposal.** A "Sources consulted" table lists each source, what it says, and whether the proposal adopted it, kept the project's approved choice, or raised it as a recommendation for owner decision.
+5. **Recommendations, not silent changes.** If an Amos pack or Context7 suggests a better or newer option, put it in the proposal as a recommendation with cost and risk, and wait. Where an approved project decision (sections 2 and 3, or a phase spec) conflicts with an Amos default, keep the approved decision and say so. If the conflict is open, ask.
+6. **If a source is unreachable or silent**, say which one, and follow section 8's fallback rules.
+
 If an MCP is unreachable (`amos-remote` runs on localhost:8000), say so and ask whether to continue from the project's own code.
 If an MCP is silent on a topic, write in the existing project style, mark the code as new, and ask for big choices (library, auth, data model, platform).
 
@@ -127,7 +142,7 @@ If an MCP is silent on a topic, write in the existing project style, mark the co
 - Never silently change an approved design.
 - Report test and build results exactly as they are. Do not mark work complete without evidence.
 - Commit or push only when asked. Branch from `main`. Never commit to `main` directly.
-- Task proposals go in their own file under `docs/engineering/` until approved, then merge into the owning phase file (for Phase 1 scope, `docs/engineering/phases/phase-01-django-project-foundation/PHASE-01.md`, and Phase 1 approved records, `phase-01-spec.md` in the same folder; for Phase 0 foundation conventions, `phase-00-spec.md`).
+- Task proposals go in their own file in `docs/engineering/proposals/` (for example `docs/engineering/proposals/task-1.04-proposal.md`) until approved. After approval, merge into the owning phase file (for Phase 1 scope, `docs/engineering/phases/phase-01-django-project-foundation/PHASE-01.md`, and Phase 1 approved records, `phase-01-spec.md` in the same folder; for Phase 0 foundation conventions, `phase-00-spec.md`).
 - Keep `docs/` accurate when work changes them. Task status lives only in `docs/engineering/task-status.md`: update it in the same change that moves a task (roadmap section 14 states).
 - Do not add dependencies not listed in the approved stack without approval.
 
