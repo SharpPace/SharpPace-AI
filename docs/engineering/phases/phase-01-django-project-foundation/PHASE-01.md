@@ -110,7 +110,7 @@ Define and implement, subject to approval:
 
 Do not force every model to inherit unnecessary fields or behaviours.
 
-**Approved record:** `docs/engineering/proposals/task-1.05-proposal.md` (approved by project owner; implementation incorporated in `core/models.py`).
+**Approved record:** `phase-01-spec.md`, Task 1.05 (approved by project owner; implementation incorporated in `core/models.py`).
 
 - `BaseModel` (abstract): `created_at` (auto_now_add), `updated_at` (auto_now). Integer primary key kept (Django default).
 - `SoftDeleteModel` (abstract, opt-in): nullable `deleted_at`, `soft_delete()`, `restore()`, `objects` (hides soft-deleted rows, default manager), `all_objects` (includes them). Plain `.delete()` is a soft delete; `delete(hard=True)` is the real delete.
@@ -139,7 +139,7 @@ Proposed domain boundaries:
 
 The final app names and boundaries must be reviewed before creation.
 
-**Approved record:** `docs/engineering/proposals/archive/task-1.06-proposal.md` (approved by project owner; owner decisions O1 to O4 taken as recommended).
+**Approved record:** `phase-01-spec.md`, Task 1.06 (approved by project owner; owner decisions O1 to O4 taken as recommended).
 
 Approved map. No app folder is created in Task 1.06; each app is created in the phase that first needs it.
 
@@ -164,7 +164,7 @@ Tests: `core/tests/test_app_structure.py`.
 
 ### Task 1.07 — Backend error handling
 
-**Approved record:** `docs/engineering/proposals/archive/task-1.07-proposal.md` (approved by project owner; implemented in `core/exceptions.py`).
+**Approved record:** `phase-01-spec.md`, Task 1.07 (approved by project owner; implemented in `core/exceptions.py`).
 
 - Services raise `DomainError` and subclasses (`DomainNotFoundError` 404, `DomainConflictError` 409, `DomainPermissionError` 403, `DomainValidationError` 400). They do not depend on DRF.
 - The shared handler returns `{"detail", "code"}` for domain errors. DRF authentication and serializer validation keep their own shapes. Unknown exceptions return the generic 500.
@@ -186,7 +186,7 @@ Define:
 
 ### Task 1.08 — Logging and observability foundation
 
-**Approved record:** `docs/engineering/proposals/archive/task-1.08-proposal.md` (approved by project owner; O1 `request_id` as the field name, O2 JSON logs by default, O3 `LOG_FORMAT` added to `.env.example`, O4 OpenTelemetry deferred to Phase 12).
+**Approved record:** `phase-01-spec.md`, Task 1.08 (approved by project owner; O1 `request_id` as the field name, O2 JSON logs by default, O3 `LOG_FORMAT` added to `.env.example`, O4 OpenTelemetry deferred to Phase 12).
 
 - `core/observability.py`: `RequestIdMiddleware` (safe incoming `X-Request-ID` or UUID, echoed in responses), `RequestContextFilter`, `JsonFormatter`, redaction by key and by text, one access-log line per request (no query string, no headers).
 - `LOG_FORMAT` selects `json` (default) or `text`. Standard library only.
