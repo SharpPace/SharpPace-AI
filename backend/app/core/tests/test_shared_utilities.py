@@ -68,8 +68,8 @@ urlpatterns = [
 
 def test_custom_exception_handler_is_configured_in_rest_framework_settings():
     assert (
-            settings.REST_FRAMEWORK.get("EXCEPTION_HANDLER")
-            == "core.exceptions.custom_exception_handler"
+        settings.REST_FRAMEWORK.get("EXCEPTION_HANDLER")
+        == "core.exceptions.custom_exception_handler"
     )
 
 
@@ -160,8 +160,8 @@ def test_page_size_constants_are_sane():
 
 def test_pagination_class_is_the_project_default():
     assert (
-            settings.REST_FRAMEWORK.get("DEFAULT_PAGINATION_CLASS")
-            == "core.pagination.StandardPagination"
+        settings.REST_FRAMEWORK.get("DEFAULT_PAGINATION_CLASS")
+        == "core.pagination.StandardPagination"
     )
 
 

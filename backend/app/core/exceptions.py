@@ -1,11 +1,13 @@
-"""Shared exception handling for the Django REST Framework API (Task 1.02).
+"""Shared exception handling for the API (Tasks 1.02 and 1.07).
 
-Wraps DRF's default handler so that:
-- handled DRF exceptions keep the standard ``{"detail": ...}`` body and status;
-- unhandled exceptions return a generic HTTP 500 JSON body, never the exception
-  text or a traceback, and are logged server-side with their traceback.
+- Services raise DomainError subclasses. They do not import DRF or HTTP classes.
+- custom_exception_handler maps each DomainError to one status and the body
+  {"detail": <safe message>, "code": <stable code>}.
+- DRF exceptions (authentication, serializer validation, Http404, PermissionDenied)
+  keep DRF's own shapes.
+- Unhandled exceptions return a generic HTTP 500 and are logged with traceback.
 
-Configured through ``REST_FRAMEWORK["EXCEPTION_HANDLER"]`` in base settings.
+Configured through REST_FRAMEWORK["EXCEPTION_HANDLER"] in base settings.
 """
 
 import logging
@@ -19,7 +21,54 @@ from core.constants import SAFE_INTERNAL_ERROR_MESSAGE
 logger = logging.getLogger(__name__)
 
 
+class DomainError(Exception):
+    """Business-rule failure raised by services. Maps to HTTP 400."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    code = "bad_request"
+
+    def __init__(self, message):
+        super().__init__(message)
+
+
+class DomainNotFoundError(DomainError):
+    """Object missing, or belonging to another tenant. Maps to HTTP 404."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    code = "not_found"
+
+
+class DomainConflictError(DomainError):
+    """Unique clash or a state that blocks the action. Maps to HTTP 409."""
+
+    status_code = status.HTTP_409_CONFLICT
+    code = "conflict"
+
+
+class DomainPermissionError(DomainError):
+    """Caller is in the tenant but the role does not allow the action. Maps to HTTP 403."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    code = "permission_denied"
+
+
+class DomainValidationError(DomainError):
+    """Business validation that is not a serializer field error. Maps to HTTP 400."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    code = "validation_error"
+
+
+def _domain_response(exc):
+    """Return the standard body for a domain exception."""
+    return Response({"detail": str(exc), "code": exc.code}, status=exc.status_code)
+
+
 def custom_exception_handler(exc, context):
+    """Map domain errors, then DRF errors, then fall back to a safe generic 500."""
+    if isinstance(exc, DomainError):
+        return _domain_response(exc)
+
     response = drf_exception_handler(exc, context)
     if response is not None:
         return response
