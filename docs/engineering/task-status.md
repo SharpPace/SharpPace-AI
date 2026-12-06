@@ -58,7 +58,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
-| 2.01 | Authentication architecture | Planned | — |  |
+| 2.01 | Authentication architecture | Approved for manual incorporation | — | Approved record in phases/phase-02-identity-and-authentication/phase-02-spec.md. Django sessions; 14-day absolute lifetime; 30-minute idle timeout with sliding renewal; 403 for unauthenticated; R1 response shape kept. Owner applies the session settings to base.py |
 | 2.02 | Registration | Planned | — |  |
 | 2.03 | Login | Planned | — |  |
 | 2.04 | Logout and token revocation | Planned | — |  |
