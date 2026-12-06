@@ -149,7 +149,7 @@ Approved map. No app folder is created in Task 1.06; each app is created in the 
 | `user` | Custom user identity (login by email, password, flags, public UUID). Kept as `user`, not renamed to `accounts` (O1). | Exists (1.04) |
 | `organisations` | Tenants and memberships; the tenant key for all business data. | Phase 3 |
 | `permissions` | Roles and permission classes (one per rule). Created in Phase 3 (O3). | Phase 3 |
-| `accounts` | Sign-in provider links (Google `SocialAccount`) and sessions. Not the user model (O1). | Phase 1.09 / Phase 2 |
+| `accounts` | Sign-in provider links (Google `SocialAccount`) and sessions. Not the user model (O1). | Phase 2 (Task 2.09) |
 | `agents` | Agent definitions, configuration and status per organisation. | Phase 4 |
 | `knowledge` | Knowledge sources and document metadata. | Phase 7 |
 | `conversations` | Customer conversations and messages (message content is untrusted data). | Phase 9 |
@@ -203,33 +203,23 @@ Define:
 - Log levels.
 - Health checks.
 
-### Task 1.09 — Google sign-in (added by project owner)
+### Task 1.09 — Google sign-in: moved to Phase 2
 
-Define:
-
-- Sign-in approach: Google ID-token verification on the backend (preferred) or django-allauth socialaccount. Decision needed before design.
-- Social account link model: provider, provider subject (Google `sub`), user foreign key, unique on provider and subject.
-- Account linking rules: no automatic linking to an existing password account by email unless the owner approves the takeover risk.
-- Token verification: issuer, audience (client ID), expiry, and `email_verified`.
-- Client ID and secret stored in the secrets manager, never in code.
-- Relationship to the token strategy (Task 2.01). Depends on that decision.
-- Frontend sign-in flow (Task 10.03 consumes it).
-
-Required tests:
-
-- Valid Google ID token creates or signs in the linked user.
-- Wrong audience, wrong issuer, expired token, and unverified email are rejected.
-- A forged or altered token is rejected.
-- Existing password account is not linked by email without approval.
-- Unauthenticated and inactive-user cases.
-- Sign-in events are audited without storing tokens.
+Moved by project-owner decision to Phase 2 as Task 2.09 (`Master-Development-Roadmap.md`). It runs after normal login (Task 2.03) and the authentication architecture decision (Task 2.01). It is not part of Phase 1.
 
 ### Phase 1 acceptance criteria
 
-- Django application structure is approved.
-- Custom user model is implemented by the project owner.
-- Database configuration is verified.
-- Shared conventions are consistent.
-- Initial backend tests pass.
-- No business modules are built on an unstable foundation.
+- Django application structure is approved. Met: app map approved (1.06); `core/tests/test_app_structure.py` passes.
+- Custom user model is implemented by the project owner. Met: `user` app (1.04); `user/tests/test_user_model.py` passes.
+- Database configuration is verified. Met: 1.03 (PostgreSQL settings, `/health/db/` readiness, Compose Postgres on host port 5433).
+- Shared conventions are consistent. Met: shared utilities (1.02), base model (1.05), domain errors (1.07), observability (1.08).
+- Initial backend tests pass. Met: full suite 220 passed, 1 skipped (the audit-app check waits for the `audit` app in Phase 2), coverage 100%. Ruff check and format pass.
+- No business modules are built on an unstable foundation. Met: no domain app folders created before their phase.
+
+### Phase 1 closure (2026-12-06)
+
+- Tasks 1.01 to 1.08 are Completed. Task 1.09 moved to Phase 2 as Task 2.09.
+- Carried into Phase 2: response envelope (1.07 R1), unauthenticated status code under session authentication (1.07 R2), Jira IDs (none provided yet).
+- Owner action outstanding: the Terraform token and the amos-remote token in the local, git-ignored `.mcp.json` were printed in a session transcript. Rotate both and move them to environment variables.
+- Not Phase 1: OpenTelemetry (Phase 12, owner decision from 1.08).
 

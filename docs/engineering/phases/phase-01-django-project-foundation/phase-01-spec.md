@@ -23,7 +23,7 @@ Scope and task list: `PHASE-01.md`. This file holds the approved records and dec
 **Approved record (proposal removed from the working tree; last version in commit `d15b928`, owner decisions in its section 10):**
 
 - Timestamp handling: Django `timezone.now()` with `USE_TZ = True` and `TIME_ZONE = "UTC"` in `base.py`. No wrapper module. Created and updated timestamp fields belong to Task 1.05 (shared base model conventions).
-- Status: timestamp scope complete (owner confirmed). Other 1.02 items are tracked in `docs/engineering/task-status.md`.
+- Status: Completed (closed 2026-12-06). Timestamp scope confirmed by the owner. The shared utilities tests in `core/tests/test_shared_utilities.py` ran in the Phase 1 closure suite (220 passed, 1 skipped, coverage 100%).
 
 ## Task 1.03 — Database foundation
 

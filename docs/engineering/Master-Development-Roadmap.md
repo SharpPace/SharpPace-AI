@@ -1025,6 +1025,29 @@ Implement approved endpoints and contracts for:
 - Profile retrieval.
 - Profile update.
 
+### Task 2.09 — Google sign-in (moved from Phase 1 by project-owner decision)
+
+Runs after normal login (Task 2.03) and the authentication architecture decision (Task 2.01), because Google sign-in must plug into the approved session or token strategy.
+
+Define:
+
+- Sign-in approach: Google ID-token verification on the backend (preferred) or django-allauth socialaccount. Decision needed before design.
+- Social account link model: provider, provider subject (Google `sub`), user foreign key, unique on provider and subject. Lives in the `accounts` app (see `PHASE-01.md`, app map).
+- Account linking rules: no automatic linking to an existing password account by email unless the owner approves the takeover risk.
+- Token verification: issuer, audience (client ID), expiry, and `email_verified`.
+- Client ID stored in configuration; any client secret stored in the secrets manager, never in code.
+- Relationship to the token strategy (Task 2.01). Depends on that decision.
+- Frontend sign-in flow (Task 10.03 consumes it).
+
+Required tests:
+
+- Valid Google ID token creates or signs in the linked user.
+- Wrong audience, wrong issuer, expired token, and unverified email are rejected.
+- A forged or altered token is rejected.
+- Existing password account is not linked by email without approval.
+- Unauthenticated and inactive-user cases.
+- Sign-in events are audited without storing tokens.
+
 ### Phase 2 acceptance criteria
 
 - Authentication tests pass.
