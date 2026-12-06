@@ -52,7 +52,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 1.05 | Shared base model conventions | Verification passed | — | Proposal approved (docs/engineering/proposals/archive/task-1.05-proposal.md). Tests core/tests/test_base_model.py: 28 passed. Ruff check and format pass. Jira ID not yet provided |
 | 1.06 | Application module structure | Completed | — | Map approved (docs/engineering/proposals/archive/task-1.06-proposal.md; owner decisions O1–O4 as recommended). No app folders created. Tests core/tests/test_app_structure.py. Jira ID not yet provided |
 | 1.07 | Backend error handling | Completed | — | Proposal approved (docs/engineering/proposals/archive/task-1.07-proposal.md). core/exceptions.py: domain exceptions and mapping. Tests core/tests/test_domain_exceptions.py: 29 passed. Full suite: 178 passed, 1 skipped, coverage 100%. Ruff check and format pass. Jira ID not yet provided |
-| 1.08 | Logging and observability foundation | Planned | — |  |
+| 1.08 | Logging and observability foundation | Verification passed | — | Proposal approved (docs/engineering/proposals/archive/task-1.08-proposal.md; O1 request_id, O2 JSON default, O3 LOG_FORMAT in .env.example, O4 OpenTelemetry deferred to Phase 12). core/observability.py. Tests core/tests/test_observability.py: 42 passed. Full suite: 220 passed, 1 skipped, coverage 100%. Ruff check and format pass. Jira ID not yet provided |
 | 1.09 | Google sign-in | Planned | — | Added by project owner as last Phase 1 task; approach (ID-token verification vs allauth) pending owner decision |
 
 ### Phase 2 — Identity and authentication

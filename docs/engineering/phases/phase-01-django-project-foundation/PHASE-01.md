@@ -186,6 +186,13 @@ Define:
 
 ### Task 1.08 — Logging and observability foundation
 
+**Approved record:** `docs/engineering/proposals/archive/task-1.08-proposal.md` (approved by project owner; O1 `request_id` as the field name, O2 JSON logs by default, O3 `LOG_FORMAT` added to `.env.example`, O4 OpenTelemetry deferred to Phase 12).
+
+- `core/observability.py`: `RequestIdMiddleware` (safe incoming `X-Request-ID` or UUID, echoed in responses), `RequestContextFilter`, `JsonFormatter`, redaction by key and by text, one access-log line per request (no query string, no headers).
+- `LOG_FORMAT` selects `json` (default) or `text`. Standard library only.
+- Health: `/health/` is liveness (no database); `/health/db/` is readiness. Code unchanged.
+- Tests: `core/tests/test_observability.py`, 42 passed. Full suite 220 passed, 1 skipped, coverage 100%.
+
 Define:
 
 - Structured logging.
