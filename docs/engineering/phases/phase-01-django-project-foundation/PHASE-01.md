@@ -139,7 +139,38 @@ Proposed domain boundaries:
 
 The final app names and boundaries must be reviewed before creation.
 
+**Approved record:** `docs/engineering/proposals/archive/task-1.06-proposal.md` (approved by project owner; owner decisions O1 to O4 taken as recommended).
+
+Approved map. No app folder is created in Task 1.06; each app is created in the phase that first needs it.
+
+| App | Responsibility | Created in |
+|---|---|---|
+| `core` | Shared abstract bases, helpers, health checks, exceptions, pagination. No domain models. | Exists (1.01–1.05) |
+| `user` | Custom user identity (login by email, password, flags, public UUID). Kept as `user`, not renamed to `accounts` (O1). | Exists (1.04) |
+| `organisations` | Tenants and memberships; the tenant key for all business data. | Phase 3 |
+| `permissions` | Roles and permission classes (one per rule). Created in Phase 3 (O3). | Phase 3 |
+| `accounts` | Sign-in provider links (Google `SocialAccount`) and sessions. Not the user model (O1). | Phase 1.09 / Phase 2 |
+| `agents` | Agent definitions, configuration and status per organisation. | Phase 4 |
+| `knowledge` | Knowledge sources and document metadata. | Phase 7 |
+| `conversations` | Customer conversations and messages (message content is untrusted data). | Phase 9 |
+| `support` | Human escalation queue and handoff state. | Phase 9 |
+| `integrations` | Connectors to external platforms; read-only tools first. | Phase 8 |
+| `audit` | Append-only audit records; no secrets or unnecessary message content. | First audit writer (Phase 2) |
+| `analytics` | Aggregated reporting over other apps' data. | Phase 11 |
+
+Dependency rule: apps depend on `core` and `user` only. Domain apps do not import each other's models; they call the owning app's service. `audit` and `analytics` are not imported by domain models.
+
+Tests: `core/tests/test_app_structure.py`.
+
 ### Task 1.07 — Backend error handling
+
+**Approved record:** `docs/engineering/proposals/archive/task-1.07-proposal.md` (approved by project owner; implemented in `core/exceptions.py`).
+
+- Services raise `DomainError` and subclasses (`DomainNotFoundError` 404, `DomainConflictError` 409, `DomainPermissionError` 403, `DomainValidationError` 400). They do not depend on DRF.
+- The shared handler returns `{"detail", "code"}` for domain errors. DRF authentication and serializer validation keep their own shapes. Unknown exceptions return the generic 500.
+- Tenant rule: a foreign-tenant object is reported as not found (404), never forbidden (403).
+- Open for later: response envelope (R1) and unauthenticated status with session auth (R2), both raised in the proposal.
+- Tests: `core/tests/test_domain_exceptions.py`, 29 passed. Full suite 178 passed, 1 skipped, coverage 100%.
 
 Define:
 
