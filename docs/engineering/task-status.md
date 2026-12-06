@@ -13,7 +13,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Development foundation | Completed |
-| 1 | Django project foundation | In progress |
+| 1 | Django project foundation | Completed (closed 2026-12-06) |
 | 2 | Identity and authentication | Planned |
 | 3 | Multi-tenancy and RBAC | Planned |
 | 4 | Core business domain | Planned |
@@ -46,14 +46,13 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
 | 1.01 | Django project bootstrap | Completed | — | Proposal approved and incorporated; proposal file removed after completion; approved record in phases/phase-01-django-project-foundation/phase-01-spec.md. pytest backend/app core/tests/test_project_bootstrap.py: 29 collected, 29 passed. Compose: /health/ returns 200 {"status": "ok"} with Postgres on host port 5433 (5432 is held by the local PostgreSQL install and by a Docker WSL port forwarder). Jira ID not yet provided |
-| 1.02 | Shared backend utilities | Approved for manual incorporation | — | Tests in core/tests/test_shared_utilities.py. Proposal removed from working tree; last version in commit d15b928 (owner decisions in phase-01-spec.md, Task 1.02; 500 message wording updated). Verification pending after incorporation |
+| 1.02 | Shared backend utilities | Completed | — | Tests in core/tests/test_shared_utilities.py, run in the full suite at closure (220 passed, 1 skipped, coverage 100%). Proposal removed from working tree; last version in commit d15b928 (owner decisions in phase-01-spec.md, Task 1.02; 500 message wording updated). Timestamp scope confirmed by owner |
 | 1.03 | Database foundation | Completed | — | Proposal approved and incorporated; proposal file removed after completion; approved record in phases/phase-01-django-project-foundation/phase-01-spec.md. Host helper scripts/run-backend-tests.ps1. pytest (full core suite): 76 collected, 76 passed, coverage 100%. /health/db/ readiness probe added. Jira ID not yet provided |
-| 1.04 | Custom user model | Verification passed | — | Proposal approved (docs/engineering/proposals/archive/task-1.04-proposal.md, section 10a). Tests user/tests/test_user_model.py: 41 passed. Full suite: 117 passed, coverage 100%. Migration approval recorded in section 10a. Jira ID not yet provided |
-| 1.05 | Shared base model conventions | Verification passed | — | Proposal approved (docs/engineering/proposals/archive/task-1.05-proposal.md). Tests core/tests/test_base_model.py: 28 passed. Ruff check and format pass. Jira ID not yet provided |
-| 1.06 | Application module structure | Completed | — | Map approved (docs/engineering/proposals/archive/task-1.06-proposal.md; owner decisions O1–O4 as recommended). No app folders created. Tests core/tests/test_app_structure.py. Jira ID not yet provided |
-| 1.07 | Backend error handling | Completed | — | Proposal approved (docs/engineering/proposals/archive/task-1.07-proposal.md). core/exceptions.py: domain exceptions and mapping. Tests core/tests/test_domain_exceptions.py: 29 passed. Full suite: 178 passed, 1 skipped, coverage 100%. Ruff check and format pass. Jira ID not yet provided |
-| 1.08 | Logging and observability foundation | Verification passed | — | Proposal approved (docs/engineering/proposals/archive/task-1.08-proposal.md; O1 request_id, O2 JSON default, O3 LOG_FORMAT in .env.example, O4 OpenTelemetry deferred to Phase 12). core/observability.py. Tests core/tests/test_observability.py: 42 passed. Full suite: 220 passed, 1 skipped, coverage 100%. Ruff check and format pass. Jira ID not yet provided |
-| 1.09 | Google sign-in | Planned | — | Added by project owner as last Phase 1 task; approach (ID-token verification vs allauth) pending owner decision |
+| 1.04 | Custom user model | Completed | — | Approved record in phases/phase-01-django-project-foundation/phase-01-spec.md (proposal removed after completion). Tests user/tests/test_user_model.py: 41 passed. Full suite: 117 passed, coverage 100%. Owner decisions recorded in phase-01-spec.md. Jira ID not yet provided |
+| 1.05 | Shared base model conventions | Completed | — | Approved record in phase-01-spec.md (Task 1.05). Tests core/tests/test_base_model.py: 28 passed. Ruff check and format pass. Jira ID not yet provided |
+| 1.06 | Application module structure | Completed | — | Map approved (phase-01-spec.md, Task 1.06; owner decisions O1–O4 as recommended). No app folders created. Tests core/tests/test_app_structure.py. Jira ID not yet provided |
+| 1.07 | Backend error handling | Completed | — | Approved record in phase-01-spec.md (Task 1.07). core/exceptions.py: domain exceptions and mapping. Tests core/tests/test_domain_exceptions.py: 29 passed. Full suite: 178 passed, 1 skipped, coverage 100%. Ruff check and format pass. Jira ID not yet provided |
+| 1.08 | Logging and observability foundation | Completed | — | Approved record in phase-01-spec.md (Task 1.08; O1 request_id, O2 JSON default, O3 LOG_FORMAT in .env.example, O4 OpenTelemetry deferred to Phase 12). core/observability.py. Tests core/tests/test_observability.py: 42 passed. Full suite: 220 passed, 1 skipped, coverage 100%. Ruff check and format pass. Jira ID not yet provided |
 
 ### Phase 2 — Identity and authentication
 
@@ -67,6 +66,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 2.06 | Email verification | Planned | — |  |
 | 2.07 | Account lifecycle | Planned | — |  |
 | 2.08 | Authentication APIs | Planned | — |  |
+| 2.09 | Google sign-in | Planned | — | Moved from Phase 1 (1.09) by project-owner decision. Runs after normal login (2.03) and the 2.01 token strategy. Approach (ID-token verification vs allauth) pending owner decision |
 
 ### Phase 3 — Multi-tenancy and RBAC
 
