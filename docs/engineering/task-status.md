@@ -49,7 +49,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 1.02 | Shared backend utilities | Approved for manual incorporation | — | Tests in core/tests/test_shared_utilities.py. Proposal removed from working tree; last version in commit d15b928 (owner decisions in phase-01-spec.md, Task 1.02; 500 message wording updated). Verification pending after incorporation |
 | 1.03 | Database foundation | Completed | — | Proposal approved and incorporated; proposal file removed after completion; approved record in phases/phase-01-django-project-foundation/phase-01-spec.md. Host helper scripts/run-backend-tests.ps1. pytest (full core suite): 76 collected, 76 passed, coverage 100%. /health/db/ readiness probe added. Jira ID not yet provided |
 | 1.04 | Custom user model | Verification passed | — | Proposal approved (docs/engineering/proposals/task-1.04-proposal.md, section 10a). Tests user/tests/test_user_model.py: 41 passed. Full suite: 117 passed, coverage 100%. Migration approval recorded in section 10a. Jira ID not yet provided |
-| 1.05 | Shared base model conventions | Planned | — |  |
+| 1.05 | Shared base model conventions | Verification passed | — | Proposal approved (docs/engineering/proposals/task-1.05-proposal.md). Tests core/tests/test_base_model.py: 28 passed. Ruff check and format pass. Jira ID not yet provided |
 | 1.06 | Application module structure | Planned | — |  |
 | 1.07 | Backend error handling | Planned | — |  |
 | 1.08 | Logging and observability foundation | Planned | — |  |

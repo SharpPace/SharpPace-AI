@@ -110,6 +110,15 @@ Define and implement, subject to approval:
 
 Do not force every model to inherit unnecessary fields or behaviours.
 
+**Approved record:** `docs/engineering/proposals/task-1.05-proposal.md` (approved by project owner; implementation incorporated in `core/models.py`).
+
+- `BaseModel` (abstract): `created_at` (auto_now_add), `updated_at` (auto_now). Integer primary key kept (Django default).
+- `SoftDeleteModel` (abstract, opt-in): nullable `deleted_at`, `soft_delete()`, `restore()`, `objects` (hides soft-deleted rows, default manager), `all_objects` (includes them). Plain `.delete()` is a soft delete; `delete(hard=True)` is the real delete.
+- `objects` is declared before `all_objects` so it remains the default manager for child models, including those that declare their own `Meta`.
+- Not included: audit fields on the base (audit belongs to the `audit` app, Task 1.06).
+- Open: R1 (`deleted` boolean vs `deleted_at`) and R2 (nullable timestamps) from the proposal were raised as recommendations; the implementation follows the proposal, not those recommendations.
+- Tests: `core/tests/test_base_model.py`, 28 passed. Ruff check and format pass on both files.
+
 ### Task 1.06 — Application module structure
 
 Define the Django applications and their responsibilities.
