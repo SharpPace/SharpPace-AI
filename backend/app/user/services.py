@@ -1,8 +1,8 @@
-"""User services (Tasks 2.02 to 2.06).
+"""User services (Tasks 2.02 to 2.07).
 
 Business rules for registration, sign-in, sign-out, password change, password
-reset and email verification. Views pass validated input only. Email copy is in
-user/emails.py.
+reset, email verification and account lifecycle. Views pass validated input
+only. Email copy is in user/emails.py.
 """
 
 import logging
@@ -19,6 +19,7 @@ from django.contrib.auth import (
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.sessions.models import Session
 from django.core import signing
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -45,7 +46,7 @@ class InvalidCredentialsError(DomainError):
 
 
 class InvalidCurrentPasswordError(DomainError):
-    """The current password given to a password change is wrong. Maps to HTTP 400."""
+    """The current password given to a password change or email change is wrong. Maps to HTTP 400."""
 
     status_code = status.HTTP_400_BAD_REQUEST
     code = "invalid_current_password"
@@ -65,13 +66,33 @@ class InvalidResetLinkError(DomainError):
 
 
 class InvalidVerificationLinkError(DomainError):
-    """Any invalid, expired or used verification link. One answer for all causes (V6)."""
+    """Any invalid, expired, superseded or used verification link. One answer for all causes (V6, A7)."""
 
     status_code = status.HTTP_400_BAD_REQUEST
     code = "invalid_verification_link"
 
     def __init__(self):
         super().__init__("This verification link is invalid or has expired.")
+
+
+class EmailInUseError(DomainError):
+    """The new address belongs to another account, in any letter case (A5). Maps to HTTP 400."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    code = "email_in_use"
+
+    def __init__(self):
+        super().__init__("This email address is already in use.")
+
+
+class AccountInactiveError(DomainError):
+    """A lifecycle change was attempted on a deactivated account (A6). Maps to HTTP 403."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    code = "account_inactive"
+
+    def __init__(self):
+        super().__init__("This account is inactive.")
 
 
 def _decode_uid(uid):
@@ -85,16 +106,36 @@ def _decode_uid(uid):
 def _send_verification_email(user):
     """Build the link and send it (V8). A send failure is logged and not raised (E5).
 
-    The link and token are never logged. The log names the public id only.
+    The token names the public id and the address it was sent to (A7), so a
+    link stops working once the address changes. The link and token are never
+    logged. The log names the public id only.
     """
     uid = urlsafe_base64_encode(force_bytes(user.public_id))
-    token = signing.dumps({"pid": str(user.public_id)}, salt=EMAIL_VERIFICATION_SALT)
+    token = signing.dumps(
+        {"pid": str(user.public_id), "email": user.email},
+        salt=EMAIL_VERIFICATION_SALT,
+    )
     link = f"{settings.FRONTEND_URL}/verify-email?uid={uid}&token={token}"
     try:
         send_verification_email(email=user.email, link=link)
     except Exception:
         # Deliberate broad catch (E5). The link and token are never logged.
         logger.exception("Verification email failed for account %s", user.public_id)
+
+
+def _end_sessions_of(user):
+    """Delete every session row logged in as `user` (A2).
+
+    Each row is decoded, so the cost grows with the session table. This is
+    acceptable at pilot scale. Revisit if the table grows.
+    """
+    keys = [
+        row.session_key
+        for row in Session.objects.all().iterator()
+        if row.get_decoded().get("_auth_user_id") == str(user.pk)
+    ]
+    if keys:
+        Session.objects.filter(session_key__in=keys).delete()
 
 
 def register_user(*, email, password):
@@ -216,11 +257,12 @@ def resend_verification_email(user):
 
 
 def verify_email(*, uid, token):
-    """Mark the account verified, or raise InvalidVerificationLinkError (V3, V6).
+    """Mark the account verified, or raise InvalidVerificationLinkError (V3, V6, A7).
 
     The checks, in order: the uid decodes, the account exists and is active, the
     account is not yet verified, the signature is valid and not older than
-    EMAIL_VERIFICATION_TIMEOUT, and the token names the same account.
+    EMAIL_VERIFICATION_TIMEOUT, the token names the same account, and the token
+    names the account's current address (A7).
 
     The update is one conditional statement. Two identical requests at the same
     moment cannot both succeed, so the link works once (V3).
@@ -240,7 +282,9 @@ def verify_email(*, uid, token):
     except signing.BadSignature:
         # SignatureExpired is a subclass of BadSignature, so expiry lands here too.
         raise InvalidVerificationLinkError() from None
-    if not isinstance(payload, dict) or payload.get("pid") != str(user.public_id):
+    if not isinstance(payload, dict):
+        raise InvalidVerificationLinkError()
+    if payload.get("pid") != str(user.public_id) or payload.get("email") != user.email:
         raise InvalidVerificationLinkError()
     updated = (
         get_user_model()
@@ -249,3 +293,57 @@ def verify_email(*, uid, token):
     )
     if updated == 0:
         raise InvalidVerificationLinkError()
+
+
+def deactivate_account(user):
+    """Suspend an account and end its sessions (A1, A2, A3).
+
+    Sets is_active to False. ModelBackend then refuses the account on every
+    request, and the session rows are deleted as well. Calling it twice is safe.
+    """
+    get_user_model().objects.filter(pk=user.pk).update(is_active=False, updated_at=timezone.now())
+    user.is_active = False
+    _end_sessions_of(user)
+
+
+def activate_account(user):
+    """Restore an account (A4). Staff use this through the admin. It has no public route.
+
+    Sessions ended by deactivation are not revived. The account must sign in again.
+    """
+    get_user_model().objects.filter(pk=user.pk).update(is_active=True, updated_at=timezone.now())
+    user.is_active = True
+
+
+def update_profile(user, *, email, current_password):
+    """Change the account email after the current password is checked (A5, A7).
+
+    Checks, in order: the account is active (A6), the current password is
+    correct. The address is normalized. An address equal to the current one is
+    a no-op.
+
+    A real change clears is_verified and sends the verification link to the new
+    address only. The update runs in a savepoint, so a race between two accounts
+    taking the same address (the case-insensitive unique constraint) returns
+    EmailInUseError, not a 500, and the outer transaction stays usable.
+    """
+    if not user.is_active:
+        raise AccountInactiveError()
+    if not user.check_password(current_password):
+        raise InvalidCurrentPasswordError()
+    new_email = normalize_email(email)
+    if new_email == user.email:
+        return user
+    try:
+        with transaction.atomic():
+            get_user_model().objects.filter(pk=user.pk).update(
+                email=new_email,
+                is_verified=False,
+                updated_at=timezone.now(),
+            )
+    except IntegrityError:
+        raise EmailInUseError() from None
+    user.email = new_email
+    user.is_verified = False
+    _send_verification_email(user)
+    return user
