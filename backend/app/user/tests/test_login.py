@@ -1,4 +1,4 @@
-"""Task 2.03 — Login tests for `POST /api/auth/login/`.
+"""Task 2.03 — Login tests for `POST /api/v1/auth/login/`.
 
 Status: passing. Written first (red), per CLAUDE.md section 4, then made green by
 the approved 2.03 code (decisions L1 to L7, approved 2026-12-07). Keep these tests

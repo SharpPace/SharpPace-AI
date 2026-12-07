@@ -346,7 +346,7 @@ Services run in containers. Application code runs in host virtual environments (
 
 #### 5. API documentation (Swagger)
 
-- **Django:** `drf-spectacular` generates the OpenAPI 3 schema. Swagger UI at `/api/schema/swagger-ui/`, schema at `/api/schema/`.
+- **Django:** `drf-spectacular` generates the OpenAPI 3 schema. Swagger UI at `/api/v1/schema/swagger-ui/`, schema at `/api/v1/schema/` (url-structure decision U4).
 - **FastAPI:** built-in OpenAPI. Swagger UI at `/docs`, schema at `/openapi.json`.
 - **Environments:** enabled in development and test. In production, disabled for now. Protection (authenticated staff only) is applied later, before any production release.
 - **Production hardening (required before release):**

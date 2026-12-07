@@ -1,4 +1,4 @@
-"""Task 2.04 — Logout and token revocation tests for `POST /api/auth/logout/`.
+"""Task 2.04 — Logout and token revocation tests for `POST /api/v1/auth/logout/`.
 
 Status: red. Written first, per CLAUDE.md section 4. The logout route and
 service do not exist yet, so these tests fail until the owner incorporates the

@@ -14,7 +14,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 |---|---|---|
 | 0 | Development foundation | Completed |
 | 1 | Django project foundation | Completed (closed 2026-12-06) |
-| 2 | Identity and authentication | Planned |
+| 2 | Identity and authentication | In progress (2.02 to 2.06 completed; 2.01 to be confirmed) |
 | 3 | Multi-tenancy and RBAC | Planned |
 | 4 | Core business domain | Planned |
 | 5 | Core REST API | Planned |
@@ -61,9 +61,9 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 2.01 | Authentication architecture | Approved for manual incorporation | — | Approved record in phases/phase-02-identity-and-authentication/phase-02-spec.md. Django sessions; 14-day absolute lifetime; 30-minute idle timeout with sliding renewal; 403 for unauthenticated; R1 response shape kept. Owner applies the session settings to base.py |
 | 2.02 | Registration | Completed | — | Decisions D1–D7 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Owner-incorporated code (one fix: @staticmethod removed from validate_email). user/tests/test_registration.py: 33 passed. Full suite: 253 passed, 1 skipped, coverage 100%. Code is uncommitted on task/2.02-registration |
 | 2.03 | Login | Completed | — | Decisions L1–L7 approved 2026-12-07 as recommended. Throttle correction: LoginRateThrottle keys by IP on every request, so a successful login cannot reset the budget (user/throttles.py). Full suite: 282 passed, 1 skipped, coverage 100%. Ruff check and format pass. Tests: user/tests/test_login.py (29), test_registration.py (33). Merged with 2.02 in one PR (same files) |
-| 2.04 | Logout and token revocation | Approved for manual incorporation | — | Decisions K1–K5 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Owner applies proposal section 5 (user/services.py, user/views.py, app_settings/urls.py). Tests: user/tests/test_logout.py, 17 written red. Shared fixtures in user/tests/conftest.py and helpers.py |
-| 2.05 | Password management | Approved for manual incorporation | — | Approved 2026-12-07, all recommended answers (O1–O5). Approved record in phases/phase-02-identity-and-authentication/phase-02-spec.md. Owner applies proposal section 5. Red tests: user/tests/test_password_change.py, test_password_reset.py (48 cases, all failing for the right reason); test_logout.py refactored to shared helpers. Full suite now: 48 failed (all 2.05), 299 passed, 1 skipped |
-| 2.06 | Email verification | Planned | — |  |
+| 2.04 | Logout and token revocation | Completed | — | Decisions K1–K5 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Code incorporated by the owner and in commit ca7f782. Full suite at completion (with 2.05, 2.06): 397 passed, 1 skipped, coverage 100% |
+| 2.05 | Password management | Completed | — | Decisions O1–O5 and E1–E7 approved 2026-12-07 as recommended. Code incorporated by the owner and in commit ca7f782. Full suite at completion (with 2.04, 2.06): 397 passed, 1 skipped, coverage 100% |
+| 2.06 | Email verification | Completed | — | Decisions V1–V8 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Migration 0002_user_is_verified. Red tests (30) now green. Full suite at completion: 397 passed, 1 skipped, 0 failed, coverage 100%. Auth routes moved to api/v1 with user/urls.py (U1 to U4) |
 | 2.07 | Account lifecycle | Planned | — |  |
 | 2.08 | Authentication APIs | Planned | — |  |
 | 2.09 | Google sign-in | Planned | — | Moved from Phase 1 (1.09) by project-owner decision. Runs after normal login (2.03) and the 2.01 token strategy. Approach (ID-token verification vs allauth) pending owner decision |

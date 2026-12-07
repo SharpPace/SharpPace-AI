@@ -1,7 +1,8 @@
-"""User services (Tasks 2.02 to 2.05).
+"""User services (Tasks 2.02 to 2.06).
 
-Business rules for registration, sign-in, sign-out, password change and password
-reset. Views pass validated input only. Email copy is in user/emails.py.
+Business rules for registration, sign-in, sign-out, password change, password
+reset and email verification. Views pass validated input only. Email copy is in
+user/emails.py.
 """
 
 import logging
@@ -17,18 +18,20 @@ from django.contrib.auth import (
 )
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.sessions.models import Session
+from django.core import signing
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
 
 from core.exceptions import DomainError
-from user.emails import send_password_reset_email
+from user.emails import send_password_reset_email, send_verification_email
 from user.models import normalize_email
 
 logger = logging.getLogger(__name__)
 
 SESSION_LOGIN_AT_KEY = "login_at"
+EMAIL_VERIFICATION_SALT = "user.email_verification"  # separates these tokens from reset tokens (V3)
 
 
 class InvalidCredentialsError(DomainError):
@@ -61,13 +64,49 @@ class InvalidResetLinkError(DomainError):
         super().__init__("This password reset link is invalid or has expired.")
 
 
+class InvalidVerificationLinkError(DomainError):
+    """Any invalid, expired or used verification link. One answer for all causes (V6)."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    code = "invalid_verification_link"
+
+    def __init__(self):
+        super().__init__("This verification link is invalid or has expired.")
+
+
+def _decode_uid(uid):
+    """Return the public id in a URL-safe base64 `uid`, or None if it is malformed."""
+    try:
+        return uuid.UUID(force_str(urlsafe_base64_decode(uid)))
+    except ValueError:
+        return None
+
+
+def _send_verification_email(user):
+    """Build the link and send it (V8). A send failure is logged and not raised (E5).
+
+    The link and token are never logged. The log names the public id only.
+    """
+    uid = urlsafe_base64_encode(force_bytes(user.public_id))
+    token = signing.dumps({"pid": str(user.public_id)}, salt=EMAIL_VERIFICATION_SALT)
+    link = f"{settings.FRONTEND_URL}/verify-email?uid={uid}&token={token}"
+    try:
+        send_verification_email(email=user.email, link=link)
+    except Exception:
+        # Deliberate broad catch (E5). The link and token are never logged.
+        logger.exception("Verification email failed for account %s", user.public_id)
+
+
 def register_user(*, email, password):
-    """Create an active, unprivileged account with a hashed password.
+    """Create an active, unprivileged, unverified account and send its verification link (V2, V8).
 
     create_user forces is_staff and is_superuser to False and runs
-    AUTH_PASSWORD_VALIDATORS again. Email is normalized by the model.
+    AUTH_PASSWORD_VALIDATORS again. Email is normalized by the model. A send
+    failure does not fail registration (E5).
     """
-    return get_user_model().objects.create_user(email=email, password=password)
+    user = get_user_model().objects.create_user(email=email, password=password)
+    _send_verification_email(user)
+    return user
 
 
 def login_user(request, *, email, password):
@@ -146,10 +185,9 @@ def user_for_reset_link(*, uid, token):
     once the password has changed (single use). It also expires after
     PASSWORD_RESET_TIMEOUT seconds (P5).
     """
-    try:
-        public_id = uuid.UUID(force_str(urlsafe_base64_decode(uid)))
-    except ValueError:
-        raise InvalidResetLinkError() from None
+    public_id = _decode_uid(uid)
+    if public_id is None:
+        raise InvalidResetLinkError()
     user = get_user_model().objects.filter(public_id=public_id, is_active=True).first()
     if user is None or not default_token_generator.check_token(user, token):
         raise InvalidResetLinkError()
@@ -164,3 +202,50 @@ def complete_password_reset(user, *, new_password):
     """
     user.set_password(new_password)
     user.save(update_fields=["password"])
+
+
+def resend_verification_email(user):
+    """Send a new verification link to a signed-in account (V5).
+
+    A verified account gets nothing. The caller still answers 202, so a repeat
+    request is not an error.
+    """
+    if user.is_verified:
+        return
+    _send_verification_email(user)
+
+
+def verify_email(*, uid, token):
+    """Mark the account verified, or raise InvalidVerificationLinkError (V3, V6).
+
+    The checks, in order: the uid decodes, the account exists and is active, the
+    account is not yet verified, the signature is valid and not older than
+    EMAIL_VERIFICATION_TIMEOUT, and the token names the same account.
+
+    The update is one conditional statement. Two identical requests at the same
+    moment cannot both succeed, so the link works once (V3).
+    """
+    public_id = _decode_uid(uid)
+    if public_id is None:
+        raise InvalidVerificationLinkError()
+    user = get_user_model().objects.filter(public_id=public_id, is_active=True).first()
+    if user is None or user.is_verified:
+        raise InvalidVerificationLinkError()
+    try:
+        payload = signing.loads(
+            token,
+            salt=EMAIL_VERIFICATION_SALT,
+            max_age=settings.EMAIL_VERIFICATION_TIMEOUT,
+        )
+    except signing.BadSignature:
+        # SignatureExpired is a subclass of BadSignature, so expiry lands here too.
+        raise InvalidVerificationLinkError() from None
+    if not isinstance(payload, dict) or payload.get("pid") != str(user.public_id):
+        raise InvalidVerificationLinkError()
+    updated = (
+        get_user_model()
+        .objects.filter(pk=user.pk, is_verified=False)
+        .update(is_verified=True, updated_at=timezone.now())
+    )
+    if updated == 0:
+        raise InvalidVerificationLinkError()

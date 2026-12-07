@@ -83,3 +83,10 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         check_password_rules(attrs["new_password"], user, "new_password")
         attrs["user"] = user
         return attrs
+
+
+class VerifyEmailSerializer(serializers.Serializer):
+    """Input for the verification link (V6). The service checks the link."""
+
+    uid = serializers.CharField(max_length=128)
+    token = serializers.CharField(max_length=512)

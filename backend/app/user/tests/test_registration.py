@@ -1,4 +1,4 @@
-"""Task 2.02 — Registration tests for `POST /api/auth/register/`.
+"""Task 2.02 — Registration tests for `POST /api/v1/auth/register/`.
 
 History: written first (red), per CLAUDE.md section 4. The owner has since
 incorporated the implementation, and all 33 tests pass. Keep these tests as the
@@ -37,7 +37,7 @@ from rest_framework import status
 
 from user.tests.helpers import EMAIL, PASSWORD
 
-REGISTER_URL = "/api/auth/register/"
+REGISTER_URL = "/api/v1/auth/register/"
 
 
 def _post(client, payload):

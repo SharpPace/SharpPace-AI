@@ -13,11 +13,14 @@ from django.utils import timezone
 
 from user.services import SESSION_LOGIN_AT_KEY
 
-LOGIN_URL = "/api/auth/login/"
-LOGOUT_URL = "/api/auth/logout/"
-PASSWORD_CHANGE_URL = "/api/auth/password/change/"  # noqa: S105 - a URL, not a password
-RESET_REQUEST_URL = "/api/auth/password/reset/"
-RESET_CONFIRM_URL = "/api/auth/password/reset/confirm/"
+LOGIN_URL = "/api/v1/auth/login/"
+LOGOUT_URL = "/api/v1/auth/logout/"
+PASSWORD_CHANGE_URL = "/api/v1/auth/password/change/"  # noqa: S105 - a URL, not a password
+RESET_REQUEST_URL = "/api/v1/auth/password/reset/"
+RESET_CONFIRM_URL = "/api/v1/auth/password/reset/confirm/"
+REGISTER_URL = "/api/v1/auth/register/"
+VERIFY_EMAIL_URL = "/api/v1/auth/email/verify/"  # noqa: S105 - a URL, not a password
+RESEND_VERIFICATION_URL = "/api/v1/auth/email/verify/resend/"
 # Protected test endpoint from urls_probe.py. It exists only in tests.
 PROBE_URL = "/test-probe/whoami/"
 PROBE_URLCONF = "user.tests.urls_probe"
@@ -25,7 +28,9 @@ PASSWORD = "Correct-Horse-9-battery"  # noqa: S105 - test fixture
 NEW_PASSWORD = "Another-Strong-Pass-42"  # noqa: S105 - test fixture
 EMAIL = "alice@example.com"
 
-_RESET_LINK_RE = re.compile(r"uid=([A-Za-z0-9_-]+)&token=([A-Za-z0-9_-]+)")
+# The token group takes everything up to whitespace. Reset tokens are URL-safe base64;
+# verification tokens (Task 2.06) come from django.core.signing and contain ":".
+_RESET_LINK_RE = re.compile(r"uid=([A-Za-z0-9_-]+)&token=(\S+)")
 
 
 def login(client, email=EMAIL, password=PASSWORD):

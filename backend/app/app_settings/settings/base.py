@@ -47,9 +47,11 @@ SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; enforced by user
 
 # Task 2.05 password reset
 FRONTEND_URL = env_str("FRONTEND_URL", "http://localhost:5173")  # reset links point here (O3)
-DEFAULT_FROM_EMAIL = env_str("DJANGO_DEFAULT_FROM_EMAIL", "no-reply@localhost")  # set in production (O3)
+DEFAULT_FROM_EMAIL = env_str(
+    "DJANGO_DEFAULT_FROM_EMAIL", "no-reply@localhost"
+)  # set in production (O3)
 PASSWORD_RESET_TIMEOUT = 60 * 60  # reset link valid for one hour (P5, open decision O2)
-
+EMAIL_VERIFICATION_TIMEOUT = 60 * 60 * 24  # verification link valid for 24 hours (V4)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -126,6 +128,8 @@ REST_FRAMEWORK = {
         "password_change": "5/min",  # Task 2.05 (P3); per user
         "password_reset": "5/min",  # Task 2.05 (P3); per IP, per process
         "password_reset_confirm": "5/min",  # Task 2.05 (P3); per IP, per process
+        "email_verify": "5/min",  # Task 2.06 (V6); per IP, per process
+        "email_verification_resend": "3/min",  # Task 2.06 (V5); per user
     },
 }
 

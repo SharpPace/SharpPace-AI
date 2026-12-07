@@ -1,8 +1,8 @@
 """Task 2.05 — Password reset tests.
 
 Routes:
-- `POST /api/auth/password/reset/`          request a reset email
-- `POST /api/auth/password/reset/confirm/`  set a new password with the emailed link
+- `POST /api/v1/auth/password/reset/`          request a reset email
+- `POST /api/v1/auth/password/reset/confirm/`  set a new password with the emailed link
 
 Status: red. Written first, per CLAUDE.md section 4. The routes and services
 do not exist yet, so these tests fail until the owner incorporates the 2.05

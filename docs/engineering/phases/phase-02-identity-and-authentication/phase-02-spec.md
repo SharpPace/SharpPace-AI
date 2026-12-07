@@ -121,13 +121,13 @@ SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; read by the Task
 
 ## Task 2.04 — Logout and token revocation
 
-**Approved by the project owner on 2026-12-07, decisions K1 to K5 as recommended.** Status: Approved for manual incorporation (see `docs/engineering/task-status.md`). The owner applies the code in the proposal (section 5 of `docs/engineering/proposals/task-2.04-proposal.md`) to `user/services.py`, `user/views.py` and `app_settings/urls.py`. The proposal file is removed after the owner confirms.
+**Approved by the project owner on 2026-12-07, decisions K1 to K5 as recommended.** Status: Completed (see `docs/engineering/task-status.md`). Code incorporated by the owner (proposal (section 5 of `docs/engineering/proposals/task-2.04-proposal.md`) to `user/services.py`, `user/views.py` and `app_settings/urls.py`. The proposal file is removed on completion.
 
 ### Decisions
 
 | ID | Decision (approved) |
 |---|---|
-| K1 | `POST /api/auth/logout/` (name `auth-logout`) returns `204` with no body. |
+| K1 | `POST /api/v1/auth/logout/` (name `auth-logout`) returns `204` with no body. |
 | K2 | Logout ends only the current session. Other sessions of the same user stay valid. |
 | K3 | Anonymous, repeated, forged, replayed and expired logout all return the same `204`. The response never reveals whether a session existed. |
 | K4 | Logout uses Django's `logout()`: it deletes the session row and clears the session cookie. It also deletes the row named by the cookie, because Django skips expired rows (option B, approved 2026-12-07). |
@@ -135,24 +135,24 @@ SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; read by the Task
 
 ### Tests
 
-`user/tests/test_logout.py`: 17 tests, written red before the code (16 fail on the missing route, 1 on the missing import). Shared fixtures are in `user/tests/conftest.py` and the shared helpers in `user/tests/helpers.py`. Expected full-suite result after incorporation is for the owner to report (CLAUDE.md section 4, step 8).
+`user/tests/test_logout.py`: 17 tests, written red before the code (16 fail on the missing route, 1 on the missing import). Shared fixtures are in `user/tests/conftest.py` and the shared helpers in `user/tests/helpers.py`. Full suite at completion (with 2.05 and 2.06): 397 passed, 1 skipped, coverage 100%.
 
 ## Task 2.05 — Password management
 
-**Approved by the project owner on 2026-12-07, all recommended answers (O1 to O5) accepted.** Status: Approved for manual incorporation (see `docs/engineering/task-status.md`). The owner applies the code in the proposal (section 5 of `docs/engineering/proposals/task-2.05-proposal.md`) to `user/services.py`, `user/serializers.py`, `user/throttles.py`, `user/views.py`, `app_settings/urls.py` and `app_settings/settings/base.py`. The proposal file is removed after the owner confirms.
+**Approved by the project owner on 2026-12-07, all recommended answers (O1 to O5) accepted.** Status: Completed (see `docs/engineering/task-status.md`). Code incorporated by the owner (proposal (section 5 of `docs/engineering/proposals/task-2.05-proposal.md`) to `user/services.py`, `user/serializers.py`, `user/throttles.py`, `user/views.py`, `app_settings/urls.py` and `app_settings/settings/base.py`. The proposal file is removed on completion.
 
 ### Decisions
 
 | ID | Decision (approved) |
 |---|---|
-| P1 | `POST /api/auth/password/change/` (name `auth-password-change`). Requires a session. Body `current_password`, `new_password`. Returns `204`. Wrong current password returns `400` with `invalid_current_password`. `update_session_auth_hash` keeps the current session and ends the others. |
+| P1 | `POST /api/v1/auth/password/change/` (name `auth-password-change`). Requires a session. Body `current_password`, `new_password`. Returns `204`. Wrong current password returns `400` with `invalid_current_password`. `update_session_auth_hash` keeps the current session and ends the others. |
 | P2 | New passwords use `AUTH_PASSWORD_VALIDATORS` through one helper, `check_password_rules`, shared by registration, change and reset. Failures return `400` with `{"new_password": [...]}` (`{"password": [...]}` for registration, unchanged). |
 | P3 | Throttles `5/min`: `password_change` per user, `password_reset` and `password_reset_confirm` per IP. The IP key logic is shared with login through `IpScopedRateThrottle`. |
-| P4 | `POST /api/auth/password/reset/` (name `auth-password-reset`). Anonymous. Returns `202` with no body for every well-formed email. Email is sent only to active accounts. Unknown and deactivated accounts get the same response. |
+| P4 | `POST /api/v1/auth/password/reset/` (name `auth-password-reset`). Anonymous. Returns `202` with no body for every well-formed email. Email is sent only to active accounts. Unknown and deactivated accounts get the same response. |
 | P5 | Token from Django's `default_token_generator`, bound to the password hash. Lifetime `PASSWORD_RESET_TIMEOUT = 3600` (one hour). Differs from Amos's 10-minute pattern, on purpose (O2). |
 | P6 | A reset does not sign the user in. |
 | P7 | After a reset, every session of the user is invalid (session auth hash changes with the password). |
-| P8 | `POST /api/auth/password/reset/confirm/` (name `auth-password-reset-confirm`). Body `uid`, `token`, `new_password`. Returns `204`. `uid` is the URL-safe base64 of `public_id`, not the pk. Every invalid link returns `400` with `invalid_reset_link` and one message. A weak password returns `400` with `{"new_password": [...]}` and the token stays usable. |
+| P8 | `POST /api/v1/auth/password/reset/confirm/` (name `auth-password-reset-confirm`). Body `uid`, `token`, `new_password`. Returns `204`. `uid` is the URL-safe base64 of `public_id`, not the pk. Every invalid link returns `400` with `invalid_reset_link` and one message. A weak password returns `400` with `{"new_password": [...]}` and the token stays usable. |
 | P9 | `csrf_protect` on the anonymous reset request and confirm (same rule as L6, D2, K5). |
 
 Reset email link: `{FRONTEND_URL}/reset-password?uid={uid}&token={token}`. The email never contains the password or its hash.
@@ -169,4 +169,56 @@ Reset email link: `{FRONTEND_URL}/reset-password?uid={uid}&token={token}`. The e
 
 ### Tests
 
-`user/tests/test_password_change.py` (14 cases) and `user/tests/test_password_reset.py` (34 cases), written red: 48 fail, each on a missing route, import or setting. `user/tests/test_logout.py` is refactored to the shared helpers in `user/tests/helpers.py` (assertions unchanged). Expected full-suite result after incorporation: 347 passed, 1 skipped, coverage 100%. The owner reports the actual result (CLAUDE.md section 4, step 8).
+`user/tests/test_password_change.py` (14 cases) and `user/tests/test_password_reset.py` (34 cases), written red: 48 fail, each on a missing route, import or setting. `user/tests/test_logout.py` is refactored to the shared helpers in `user/tests/helpers.py` (assertions unchanged). Full suite at completion (with 2.04 and 2.06): 397 passed, 1 skipped, coverage 100%.
+
+## Task 2.06 — Email verification
+
+**Approved by the project owner on 2026-12-07, all recommended answers (V1 to V8) accepted.** Status: Completed (see `docs/engineering/task-status.md`). Code incorporated by the owner (proposal (section 5 of `docs/engineering/proposals/task-2.06-proposal.md`) to `user/models.py`, a new migration `user/migrations/0002_user_is_verified.py`, `app_settings/settings/base.py`, `user/emails.py`, `user/templates/email/verify_email.html`, `user/services.py`, `user/serializers.py`, `user/views.py` and `app_settings/urls.py`. The proposal file is removed on completion.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| V1 | Verification does not gate login. An unverified account can still sign in. Login gating is a later decision, with the SPA flow. |
+| V2 | Verified status is `User.is_verified` (BooleanField, default False). One migration, `0002_user_is_verified`. Rollback is `RemoveField`. Existing accounts become unverified. |
+| V3 | Token is a signed value from `django.core.signing`, payload `{"pid": public_id}`, salt `user.email_verification`. The link carries `uid` and `token`. Single use through a conditional update. A reset token cannot verify an address. |
+| V4 | Verification link lifetime is 24 hours (`EMAIL_VERIFICATION_TIMEOUT = 86400`). |
+| V5 | Resend is for signed-in users only, `POST /api/v1/auth/email/verify/resend/`, returns `202`. A verified account gets `202` and no email. Throttle `3/min` per user. Older links stay valid until they expire. |
+| V6 | Verify is `POST /api/v1/auth/email/verify/` (name `auth-email-verify`), anonymous, returns `204`, does not sign the user in. Every invalid link returns `400` with `invalid_verification_link`. `csrf_protect` on anonymous POST. Throttle `5/min` per IP. |
+| V7 | A login does not invalidate a verification link. The token does not depend on `last_login`. |
+| V8 | The verification email is sent synchronously, as in E5, from registration and from resend. A send failure is logged with the public id only and does not fail the request. Celery stays with Task 11.03, as decided in E7. |
+
+### Tests
+
+`user/tests/test_email_verification.py`: 30 tests. Written red: 27 fail, each on a missing field, setting, route or email; 3 guard tests pass on current behaviour (registration response shape, registration despite a failed send, unverified login). Full suite at completion: 397 passed, 1 skipped, 0 failed, coverage 100%.
+
+### Test-support change
+
+`user/tests/helpers.py` adds `REGISTER_URL`, `VERIFY_EMAIL_URL` and `RESEND_VERIFICATION_URL`. The link regex's token group takes everything up to whitespace, because signed tokens contain `:`. Reset tokens match as before.
+
+## URL structure (approved 2026-12-07, U1 to U4 as recommended)
+
+**Status:** Completed. Applied with the 2.06 change. Full suite: 397 passed, 1 skipped, coverage 100%. The proposal file is removed on completion.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| U1 | Every API route is under `api/v1/`. Auth routes are `/api/v1/auth/...`. |
+| U2 | Health routes (`/health/`, `/health/db/`) stay unversioned. Probes depend on them. |
+| U3 | The auth segment is `auth/` below the version (`/api/v1/auth/login/`). |
+| U4 | Schema and Swagger move to `/api/v1/schema/` and `/api/v1/schema/swagger-ui/`. |
+
+Route names are unchanged (`auth-login`, `schema`, `swagger-ui`, and the rest), so reverse lookups are unaffected.
+
+### Ownership
+
+- `user/urls.py` owns the auth routes, mounted by the root under `api/v1/`.
+- `core/urls.py` owns health and schema.
+- `app_settings/urls.py` holds no route definitions. It only includes `core.urls` at `""` and `user.urls` at `api/v1/`.
+
+### Test changes
+
+- `user/tests/helpers.py` and the auth test files use `/api/v1/auth/` paths.
+- `core/tests/test_project_bootstrap.py` expects `reverse("schema") == "/api/v1/schema/"`.
+- `test_swagger_routes_are_absent_when_disabled` reads the route list from `core.urls`, not `app_settings.urls`. The approved proposal did not list this test. It was the one test that needed more than a path change. The assertions are unchanged.

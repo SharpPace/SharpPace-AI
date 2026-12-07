@@ -1,7 +1,7 @@
-"""User views (Tasks 2.02 to 2.05).
+"""User views (Tasks 2.02 to 2.06).
 
-Public endpoints use session authentication (Task 2.01). Throttles follow L4 (login)
-and P3 (password endpoints).
+Public endpoints use session authentication (Task 2.01). Throttles follow L4 (login),
+P3 (password endpoints) and V5 and V6 (email verification).
 """
 
 from django.utils.decorators import method_decorator
@@ -20,6 +20,7 @@ from user.serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
     RegisterSerializer,
+    VerifyEmailSerializer,
 )
 from user.services import (
     change_password,
@@ -28,6 +29,8 @@ from user.services import (
     logout_user,
     register_user,
     request_password_reset,
+    resend_verification_email,
+    verify_email,
 )
 from user.throttles import IpScopedRateThrottle, LoginRateThrottle
 
@@ -127,3 +130,37 @@ class PasswordResetConfirmView(APIView):
             new_password=serializer.validated_data["new_password"],
         )
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class VerifyEmailView(APIView):
+    """Confirm an address with the emailed link (V3, V6). Anonymous. Does not sign in."""
+
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [AllowAny]
+    throttle_classes = [IpScopedRateThrottle]
+    throttle_scope = "email_verify"
+
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        serializer = VerifyEmailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        verify_email(
+            uid=serializer.validated_data["uid"],
+            token=serializer.validated_data["token"],
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ResendVerificationView(APIView):
+    """Send a new verification link to the signed-in account (V5)."""
+
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+    # Authenticated requests are keyed by user id, so the limit applies per account (V5).
+    # SessionAuthentication enforces CSRF for this endpoint (authenticated POST).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "email_verification_resend"
+
+    def post(self, request):
+        resend_verification_email(request.user)
+        return Response(status=status.HTTP_202_ACCEPTED)

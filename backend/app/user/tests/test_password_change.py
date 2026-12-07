@@ -1,4 +1,4 @@
-"""Task 2.05 — Password change tests for `POST /api/auth/password/change/`.
+"""Task 2.05 — Password change tests for `POST /api/v1/auth/password/change/`.
 
 Status: red. Written first, per CLAUDE.md section 4. The route and the service
 do not exist yet, so these tests fail until the owner incorporates the 2.05
