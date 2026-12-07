@@ -14,7 +14,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 |---|---|---|
 | 0 | Development foundation | Completed |
 | 1 | Django project foundation | Completed (closed 2026-12-06) |
-| 2 | Identity and authentication | In progress (2.02 to 2.06 completed; 2.01 to be confirmed) |
+| 2 | Identity and authentication | In progress (2.02 to 2.09 completed; 2.01 to be confirmed) |
 | 3 | Multi-tenancy and RBAC | Planned |
 | 4 | Core business domain | Planned |
 | 5 | Core REST API | Planned |
@@ -65,8 +65,8 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 2.05 | Password management | Completed | — | Decisions O1–O5 and E1–E7 approved 2026-12-07 as recommended. Code incorporated by the owner and in commit ca7f782. Full suite at completion (with 2.04, 2.06): 397 passed, 1 skipped, coverage 100% |
 | 2.06 | Email verification | Completed | — | Decisions V1–V8 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Migration 0002_user_is_verified. Red tests (30) now green. Full suite at completion: 397 passed, 1 skipped, 0 failed, coverage 100%. Auth routes moved to api/v1 with user/urls.py (U1 to U4) |
 | 2.07 | Account lifecycle | Completed | — | Decisions approved with three adjustments (atomic savepoint in `update_profile`, admin self-skip in `deactivate_accounts`, `if keys:` guard in `_end_sessions_of`). Code in commit 53d192c. Admin mount deferred by owner. Tests: user/tests/test_account_lifecycle.py |
-| 2.08 | Authentication APIs | Approved for manual incorporation | — | Proposal approved by the project owner with Q1 (no refresh endpoint; sliding renewal), Q2 (keep `{"detail", "code"}`, R1) and Q3 (profile PATCH shares the `password_change` throttle scope). Adds `GET /api/v1/auth/csrf/`, `GET` and `PATCH /api/v1/auth/me/`. Red tests: user/tests/test_profile_and_csrf.py (22; 21 fail on missing routes, 1 guard passes). Owner incorporates user/views.py, user/urls.py and user/serializers.py from docs/engineering/proposals/task-2.08-proposal.md section 4 |
-| 2.09 | Google sign-in | Ready for verification | — | Moved from Phase 1 (1.09) by project-owner decision. Approved with DEP-1 (`google-auth` and `requests`), STRUCT-1 and G1 to G12, plus three adjustments. Implemented on `task/2.09-google-sign-in` in commit 7559778; PR #11 open against `main`. Migrations `accounts/0001_initial` and `audit/0001_initial` generated and reviewed. Full suite: 469 passed, 0 skipped, coverage 100%. Needs `GOOGLE_CLIENT_ID` in production |
+| 2.08 | Authentication APIs | Completed | — | Proposal approved by the project owner with Q1 (no refresh endpoint; sliding renewal), Q2 (keep `{"detail", "code"}`, R1) and Q3 (profile PATCH shares the `password_change` throttle scope). Adds `GET /api/v1/auth/csrf/`, `GET` and `PATCH /api/v1/auth/me/`. Red tests: user/tests/test_profile_and_csrf.py (22; 21 fail on missing routes, 1 guard passes). Owner incorporated user/views.py, user/urls.py and user/serializers.py. Proposal removed on completion; record in phases/phase-02-identity-and-authentication/phase-02-spec.md |
+| 2.09 | Google sign-in | Completed | — | Moved from Phase 1 (1.09) by project-owner decision. Approved with DEP-1 (`google-auth` and `requests`), STRUCT-1 and G1 to G12, plus three adjustments. Implemented on `task/2.09-google-sign-in` in commit 7559778; Merged to `main` (PR #11) and `dev` (PR #13). Proposal removed on completion; record in phase-02-spec.md. Migrations `accounts/0001_initial` and `audit/0001_initial` generated and reviewed. Full suite: 469 passed, 0 skipped, coverage 100%. Needs `GOOGLE_CLIENT_ID` in production |
 
 ### Phase 3 — Multi-tenancy and RBAC
 
