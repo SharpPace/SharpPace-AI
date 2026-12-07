@@ -1,0 +1,36 @@
+name: Enforce promotion source
+
+# Pull requests into prod or test must come from main. GitHub rulesets cannot
+# restrict the source branch of a PR, so this check does it. Mark the job
+# "promotion-source" as a required status check on the prod and test rulesets.
+
+on:
+  pull_request:
+    branches:
+      - prod
+      - test
+
+permissions:
+  contents: read
+
+jobs:
+  promotion-source:
+    name: promotion-source
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR comes from dev
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error::PRs into $BASE_REF must come from a branch in this repository, not a fork."
+            exit 1
+          fi
+          if [ "$HEAD_REF" != "main" ]; then
+            echo "::error::PRs into $BASE_REF must come from main. This PR comes from '$HEAD_REF'."
+            exit 1
+          fi
+          echo "OK: $HEAD_REF -> $BASE_REF"

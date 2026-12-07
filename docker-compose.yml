@@ -1,0 +1,91 @@
+﻿name: sharppace-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    networks:
+      - sharppace_dev
+
+  redis:
+    image: redis:8.12.0
+    restart: unless-stopped
+    command: [ "redis-server", "--appendonly", "yes", "--save", "60", "1" ]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - sharppace_dev
+
+  django:
+    profiles: [ "app" ]
+    build:
+      context: ./backend/app
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: app_settings.settings.dev
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    command: >
+      sh -c "python manage.py wait_for_db &&
+             python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 
+      if urllib.request.urlopen('http://localhost:8000/health/', timeout=2).status == 200 else 1)" ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    networks:
+      - sharppace_dev
+
+  mailpit:
+      image: axllent/mailpit:v1.34.1
+      restart: unless-stopped
+      ports:
+        - "127.0.0.1:1025:1025"
+        - "127.0.0.1:8025:8025"
+      healthcheck:
+        test: ["CMD", "/mailpit", "readyz"]
+        interval: 15s
+        timeout: 3s
+        retries: 10
+        start_period: 10s
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  sharppace_dev:
+    name: sharppace_dev
