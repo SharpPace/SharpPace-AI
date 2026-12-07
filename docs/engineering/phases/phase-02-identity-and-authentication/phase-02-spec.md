@@ -222,3 +222,75 @@ Route names are unchanged (`auth-login`, `schema`, `swagger-ui`, and the rest), 
 - `user/tests/helpers.py` and the auth test files use `/api/v1/auth/` paths.
 - `core/tests/test_project_bootstrap.py` expects `reverse("schema") == "/api/v1/schema/"`.
 - `test_swagger_routes_are_absent_when_disabled` reads the route list from `core.urls`, not `app_settings.urls`. The approved proposal did not list this test. It was the one test that needed more than a path change. The assertions are unchanged.
+
+## Task 2.07 — Account lifecycle
+
+**Approved by the project owner on 2026-12-07 as recommended, with three adjustments:** the savepoint around the `update_profile` write, the admin self-skip in `deactivate_accounts`, and the `if keys:` guard in `_end_sessions_of`. Status: Completed (see `docs/engineering/task-status.md`). Code in commit 53d192c. The proposal file is removed on completion.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| A1 | Suspension is deactivation: `is_active=False`. No status field, no migration. Membership suspension stays in Phase 3. |
+| A2 | `deactivate_account(user)` sets `is_active=False` and ends every session logged in as that account. |
+| A3 | Django's `ModelBackend` refuses an existing session for an inactive user. The session deletion in A2 is extra hygiene. Both are tested. |
+| A4 | `activate_account(user)` sets `is_active=True`. No public route. Used by the admin actions `activate_accounts` and `deactivate_accounts`. Reactivation does not revive ended sessions. |
+| A5 | `update_profile(user, *, email, current_password)` is a service. Order: active check, current password, normalise, same-address no-op, email-in-use check, update, clear `is_verified`, send verification to the new address. |
+| A6 | Every authentication path refuses an inactive account with its existing answer. Paths that already pass are tested as guards. |
+| A7 | The verification token names its address: payload `{"pid", "email"}`. `verify_email` refuses a token whose address is not the account's current address. Links issued before this change stop working. |
+| Q2 | Django admin mount (`admin/`) deferred by the owner. A4 actions are not reachable until it is mounted. |
+| Q4 | Old-address notice on email change deferred to a later task. |
+| Q5 | Admin self-deactivation is skipped with a warning, tested. |
+
+### Tests
+
+`user/tests/test_account_lifecycle.py`. Full suite at completion: see `docs/engineering/task-status.md`.
+
+## Task 2.08 — Authentication APIs
+
+**Approved by the project owner on 2026-12-07 with Q1 to Q3 as recommended.** The owner reported the code and tests passing. `docs/engineering/task-status.md` still shows "Approved for manual incorporation", so the status is open. The proposal file stays until that status is confirmed Completed.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| C1 | `GET /api/v1/auth/csrf/` (name `auth-csrf`). Anonymous. Sets the `csrftoken` cookie, returns `204`. `GET` only. |
+| M1 | `GET /api/v1/auth/me/` (name `auth-me`). Requires a session. Returns `{"email", "public_id", "is_verified"}`. No password or privilege fields. Anonymous, deactivated and expired-session calls return `403`. |
+| M2 | `PATCH /api/v1/auth/me/`. Body `email` and `current_password`. Calls `update_profile` (2.07). Errors: `invalid_current_password`, `email_in_use`, `account_inactive`, serializer field errors. |
+| M3 | Only `email` changes through this route. Password changes stay on `password/change/`. Unknown keys are ignored. |
+| M4 | `PATCH` is throttled with scope `password_change` (5 per minute per account). `GET` is not throttled. |
+| M5 | An email change does not end the session. A real change clears `is_verified` and sends one link to the new address. |
+| M6 | The profile serializer extends `AccountSerializer` (2.03) with `is_verified`. |
+| R1 | Response envelope stays `{"detail", "code"}` for Phase 2. |
+| R2 | Unauthenticated status stays `403`. |
+| Q1 | No refresh endpoint. Sliding renewal (2.01) covers the session. `GET /auth/me/` is the SPA's session check. The roadmap's "Refresh" item is therefore not built. |
+| Q2 | Keep `{"detail", "code"}` (R1). |
+| Q3 | `PATCH /auth/me/` shares the `password_change` throttle budget. |
+
+## Task 2.09 — Google sign-in
+
+**Approved by the project owner on 2026-12-07 with DEP-1 (`google-auth` and `requests`), STRUCT-1, G1 to G12, and three adjustments.** Status: Ready for verification (see `docs/engineering/task-status.md`). The proposal file stays until the status is confirmed Completed.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| G1 | `POST /api/v1/auth/google/` (name `auth-google`). Body `{"id_token"}`. Anonymous. `csrf_protect` on POST. Success returns `200` with `AccountSerializer`. |
+| G2 | Verification with `google.oauth2.id_token.verify_oauth2_token`, audience `settings.GOOGLE_CLIENT_ID`. A bad signature, audience or expiry is refused. `TransportError` returns `503`. |
+| G3 | The service also requires `email_verified is True` and an issuer of `accounts.google.com` or `https://accounts.google.com`. |
+| G4 | Empty `GOOGLE_CLIENT_ID` returns `503` (`google_sign_in_unavailable`) before any token is checked. The client ID is configuration, not a secret. |
+| G5 | Linking by `(provider="google", uid=sub)`. No automatic link to an existing password account with the same email: refused with `google_account_not_linked` (`400`). |
+| G6 | A linked inactive account is refused with `account_inactive` (`403`). |
+| G7 | Session via `start_session`, extracted from `login_user` and shared with it. |
+| G8 | Each attempt writes one `AuditEvent` (`auth.google_sign_in`, `success` or `failure`, reason is the error code only). The token and claims are never stored. |
+| G9 | Shares the `login` throttle (5 per minute per IP) with password login. |
+| G10 | The token and claims are never logged. |
+| G11 | Error messages are generic and do not echo the token or claims. |
+| G12 | No append-only enforcement in this task. Recorded as a follow-up. |
+
+### Implementation notes
+
+- Migrations `accounts/0001_initial` and `audit/0001_initial` were generated and reviewed, then committed.
+- Tests: `user/tests/test_google_sign_in.py` (23 tests). Full suite: 469 passed, 0 skipped, coverage 100%.
+- Production needs `GOOGLE_CLIENT_ID` set. Without it the endpoint returns 503.
+- Merged to `main` through PR #11 and to `dev` through PR #13.
