@@ -1,22 +1,13 @@
-"""Root URL configuration."""
+"""Root URL configuration.
 
-from django.conf import settings
-from django.urls import path
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+Holds no route definitions. Each app owns its routes in its own urls.py.
+API routes are mounted under `api/v1/` (Phase 0 spec, Part A).
+"""
 
-from core.views import db_health, health
+from django.urls import include, path
 
 urlpatterns = [
-    path("health/", health, name="health"),
-    path("health/db/", db_health, name="health-db"),
-    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("", include("core.urls")),
+    path("api/v1/", include("user.urls")),
+    path("api/v1/", include("accounts.urls")),
 ]
-
-if settings.SWAGGER_ENABLED:
-    urlpatterns += [
-        path(
-            "api/schema/swagger-ui/",
-            SpectacularSwaggerView.as_view(url_name="schema"),
-            name="swagger-ui",
-        ),
-    ]

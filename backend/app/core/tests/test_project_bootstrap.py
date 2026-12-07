@@ -81,7 +81,9 @@ def test_swagger_routes_are_absent_when_disabled():
     from django.test import override_settings
     from django.urls import clear_url_caches
 
-    urls_module = importlib.import_module("app_settings.urls")
+    # The schema and Swagger routes are owned by core/urls.py (url-structure proposal, U4).
+    # The root urls.py only includes them, so the route list is read from core.urls.
+    urls_module = importlib.import_module("core.urls")
     try:
         with override_settings(SWAGGER_ENABLED=False):
             clear_url_caches()
@@ -138,8 +140,8 @@ def test_required_apps_are_registered(app_label):
 
 def test_no_business_app_is_registered_in_phase_1():
     # Business modules are built in Phases 2–9 on a stable foundation.
+    # `accounts` and `audit` are the approved Phase 2 apps (Task 2.09, STRUCT-1), so they are not listed here.
     business = {
-        "accounts",
         "organisations",
         "permissions",
         "agents",
@@ -147,7 +149,6 @@ def test_no_business_app_is_registered_in_phase_1():
         "conversations",
         "support",
         "integrations",
-        "audit",
         "analytics",
     }
     registered = {app.split(".")[-1] for app in settings.INSTALLED_APPS}
@@ -217,7 +218,7 @@ def test_health_response_does_not_leak_configuration(client: Client):
 
 
 def test_api_schema_route_is_named():
-    assert reverse("schema") == "/api/schema/"
+    assert reverse("schema") == "/api/v1/schema/"
 
 
 # --- Environment and database configuration --------------------------------

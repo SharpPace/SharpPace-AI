@@ -13,8 +13,8 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Development foundation | Completed |
-| 1 | Django project foundation | In progress |
-| 2 | Identity and authentication | Planned |
+| 1 | Django project foundation | Completed (closed 2026-12-06) |
+| 2 | Identity and authentication | In progress (2.02 to 2.06 completed; 2.01 to be confirmed) |
 | 3 | Multi-tenancy and RBAC | Planned |
 | 4 | Core business domain | Planned |
 | 5 | Core REST API | Planned |
@@ -46,26 +46,27 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
 | 1.01 | Django project bootstrap | Completed | — | Proposal approved and incorporated; proposal file removed after completion; approved record in phases/phase-01-django-project-foundation/phase-01-spec.md. pytest backend/app core/tests/test_project_bootstrap.py: 29 collected, 29 passed. Compose: /health/ returns 200 {"status": "ok"} with Postgres on host port 5433 (5432 is held by the local PostgreSQL install and by a Docker WSL port forwarder). Jira ID not yet provided |
-| 1.02 | Shared backend utilities | Approved for manual incorporation | — | Tests in core/tests/test_shared_utilities.py. Proposal removed from working tree; last version in commit d15b928 (owner decisions in phase-01-spec.md, Task 1.02; 500 message wording updated). Verification pending after incorporation |
+| 1.02 | Shared backend utilities | Completed | — | Tests in core/tests/test_shared_utilities.py, run in the full suite at closure (220 passed, 1 skipped, coverage 100%). Proposal removed from working tree; last version in commit d15b928 (owner decisions in phase-01-spec.md, Task 1.02; 500 message wording updated). Timestamp scope confirmed by owner |
 | 1.03 | Database foundation | Completed | — | Proposal approved and incorporated; proposal file removed after completion; approved record in phases/phase-01-django-project-foundation/phase-01-spec.md. Host helper scripts/run-backend-tests.ps1. pytest (full core suite): 76 collected, 76 passed, coverage 100%. /health/db/ readiness probe added. Jira ID not yet provided |
-| 1.04 | Custom user model | Planned | — |  |
-| 1.05 | Shared base model conventions | Planned | — |  |
-| 1.06 | Application module structure | Planned | — |  |
-| 1.07 | Backend error handling | Planned | — |  |
-| 1.08 | Logging and observability foundation | Planned | — |  |
+| 1.04 | Custom user model | Completed | — | Approved record in phases/phase-01-django-project-foundation/phase-01-spec.md (proposal removed after completion). Tests user/tests/test_user_model.py: 41 passed. Full suite: 117 passed, coverage 100%. Owner decisions recorded in phase-01-spec.md. Jira ID not yet provided |
+| 1.05 | Shared base model conventions | Completed | — | Approved record in phase-01-spec.md (Task 1.05). Tests core/tests/test_base_model.py: 28 passed. Ruff check and format pass. Jira ID not yet provided |
+| 1.06 | Application module structure | Completed | — | Map approved (phase-01-spec.md, Task 1.06; owner decisions O1–O4 as recommended). No app folders created. Tests core/tests/test_app_structure.py. Jira ID not yet provided |
+| 1.07 | Backend error handling | Completed | — | Approved record in phase-01-spec.md (Task 1.07). core/exceptions.py: domain exceptions and mapping. Tests core/tests/test_domain_exceptions.py: 29 passed. Full suite: 178 passed, 1 skipped, coverage 100%. Ruff check and format pass. Jira ID not yet provided |
+| 1.08 | Logging and observability foundation | Completed | — | Approved record in phase-01-spec.md (Task 1.08; O1 request_id, O2 JSON default, O3 LOG_FORMAT in .env.example, O4 OpenTelemetry deferred to Phase 12). core/observability.py. Tests core/tests/test_observability.py: 42 passed. Full suite: 220 passed, 1 skipped, coverage 100%. Ruff check and format pass. Jira ID not yet provided |
 
 ### Phase 2 — Identity and authentication
 
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
-| 2.01 | Authentication architecture | Planned | — |  |
-| 2.02 | Registration | Planned | — |  |
-| 2.03 | Login | Planned | — |  |
-| 2.04 | Logout and token revocation | Planned | — |  |
-| 2.05 | Password management | Planned | — |  |
-| 2.06 | Email verification | Planned | — |  |
-| 2.07 | Account lifecycle | Planned | — |  |
-| 2.08 | Authentication APIs | Planned | — |  |
+| 2.01 | Authentication architecture | Approved for manual incorporation | — | Approved record in phases/phase-02-identity-and-authentication/phase-02-spec.md. Django sessions; 14-day absolute lifetime; 30-minute idle timeout with sliding renewal; 403 for unauthenticated; R1 response shape kept. Owner applies the session settings to base.py |
+| 2.02 | Registration | Completed | — | Decisions D1–D7 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Owner-incorporated code (one fix: @staticmethod removed from validate_email). user/tests/test_registration.py: 33 passed. Full suite: 253 passed, 1 skipped, coverage 100%. Code is uncommitted on task/2.02-registration |
+| 2.03 | Login | Completed | — | Decisions L1–L7 approved 2026-12-07 as recommended. Throttle correction: LoginRateThrottle keys by IP on every request, so a successful login cannot reset the budget (user/throttles.py). Full suite: 282 passed, 1 skipped, coverage 100%. Ruff check and format pass. Tests: user/tests/test_login.py (29), test_registration.py (33). Merged with 2.02 in one PR (same files) |
+| 2.04 | Logout and token revocation | Completed | — | Decisions K1–K5 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Code incorporated by the owner and in commit ca7f782. Full suite at completion (with 2.05, 2.06): 397 passed, 1 skipped, coverage 100% |
+| 2.05 | Password management | Completed | — | Decisions O1–O5 and E1–E7 approved 2026-12-07 as recommended. Code incorporated by the owner and in commit ca7f782. Full suite at completion (with 2.04, 2.06): 397 passed, 1 skipped, coverage 100% |
+| 2.06 | Email verification | Completed | — | Decisions V1–V8 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Migration 0002_user_is_verified. Red tests (30) now green. Full suite at completion: 397 passed, 1 skipped, 0 failed, coverage 100%. Auth routes moved to api/v1 with user/urls.py (U1 to U4) |
+| 2.07 | Account lifecycle | Completed | — | Decisions approved with three adjustments (atomic savepoint in `update_profile`, admin self-skip in `deactivate_accounts`, `if keys:` guard in `_end_sessions_of`). Code in commit 53d192c. Admin mount deferred by owner. Tests: user/tests/test_account_lifecycle.py |
+| 2.08 | Authentication APIs | Approved for manual incorporation | — | Proposal approved by the project owner with Q1 (no refresh endpoint; sliding renewal), Q2 (keep `{"detail", "code"}`, R1) and Q3 (profile PATCH shares the `password_change` throttle scope). Adds `GET /api/v1/auth/csrf/`, `GET` and `PATCH /api/v1/auth/me/`. Red tests: user/tests/test_profile_and_csrf.py (22; 21 fail on missing routes, 1 guard passes). Owner incorporates user/views.py, user/urls.py and user/serializers.py from docs/engineering/proposals/task-2.08-proposal.md section 4 |
+| 2.09 | Google sign-in | Ready for verification | — | Moved from Phase 1 (1.09) by project-owner decision. Approved with DEP-1 (`google-auth` and `requests`), STRUCT-1 and G1 to G12, plus three adjustments. Implemented on `task/2.09-google-sign-in` in commit 7559778; PR #11 open against `main`. Migrations `accounts/0001_initial` and `audit/0001_initial` generated and reviewed. Full suite: 469 passed, 0 skipped, coverage 100%. Needs `GOOGLE_CLIENT_ID` in production |
 
 ### Phase 3 — Multi-tenancy and RBAC
 

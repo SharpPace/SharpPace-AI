@@ -36,6 +36,25 @@ SECRET_KEY = env_str("DJANGO_SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 SWAGGER_ENABLED = False
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_AGE = 60 * 30  # idle timeout: 30 minutes
+SESSION_SAVE_EVERY_REQUEST = True  # each request renews the idle window
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = False
+SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; enforced by user.middleware
+
+# Task 2.05 password reset
+FRONTEND_URL = env_str("FRONTEND_URL", "http://localhost:5173")  # reset links point here (O3)
+DEFAULT_FROM_EMAIL = env_str(
+    "DJANGO_DEFAULT_FROM_EMAIL", "no-reply@localhost"
+)  # set in production (O3)
+GOOGLE_CLIENT_ID = env_str(
+    "GOOGLE_CLIENT_ID", ""
+)  # OAuth client id for ID-token checks; configuration, not a secret (G4)
+PASSWORD_RESET_TIMEOUT = 60 * 60  # reset link valid for one hour (P5, open decision O2)
+EMAIL_VERIFICATION_TIMEOUT = 60 * 60 * 24  # verification link valid for 24 hours (V4)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -47,14 +66,19 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "core",
+    "user",
+    "accounts",
+    "audit",
 ]
 
 MIDDLEWARE = [
+    "core.observability.RequestIdMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "user.middleware.SessionAbsoluteLifetimeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -104,6 +128,14 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler",
     "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPagination",
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "5/min",  # Task 2.03; per IP, per process (see decision L4)
+        "password_change": "5/min",  # Task 2.05 (P3); per user
+        "password_reset": "5/min",  # Task 2.05 (P3); per IP, per process
+        "password_reset_confirm": "5/min",  # Task 2.05 (P3); per IP, per process
+        "email_verify": "5/min",  # Task 2.06 (V6); per IP, per process
+        "email_verification_resend": "3/min",  # Task 2.06 (V5); per user
+    },
 }
 
 SPECTACULAR_SETTINGS = {
@@ -112,15 +144,28 @@ SPECTACULAR_SETTINGS = {
 }
 
 LOG_LEVEL = os.environ.get("DJANGO_LOG_LEVEL", "INFO").upper()
+LOGGING_FORMAT = os.environ.get("LOG_FORMAT", "json").lower()
 
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        "request_context": {"()": "core.observability.RequestContextFilter"},
+    },
     "formatters": {
-        "standard": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+        "json": {"()": "core.observability.JsonFormatter"},
+        "text": {
+            "format": "%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s",
+        },
     },
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "standard"},
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": LOGGING_FORMAT,
+            "filters": ["request_context"],
+        },
     },
     "root": {"handlers": ["console"], "level": LOG_LEVEL},
 }
+
+AUTH_USER_MODEL = "user.User"
