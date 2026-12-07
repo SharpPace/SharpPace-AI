@@ -62,3 +62,59 @@ SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; read by the Task
 | Password change invalidates other sessions and keeps the current one | 2.05 |
 | Deactivated user cannot use an existing session | 2.07 |
 | Login throttle returns `429` after the limit | 2.03 |
+
+## Task 2.02 — Registration
+
+**Approved by the project owner on 2026-12-07, as recommended.** Status: Completed (see `docs/engineering/task-status.md`). Implementation incorporated by the owner; `user/tests/test_registration.py`: 33 passed. Full backend suite at that point: 253 passed, 1 skipped, coverage 100%. The code is in the working tree and is not yet committed.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| D1 | Duplicate email returns `400` with a field error on `email`. This reveals that the address is registered (account enumeration). Accepted. The registration throttle (D4) and email verification (Task 2.06) reduce the risk. |
+| D2 | CSRF is enforced on anonymous registration POSTs with `csrf_protect` on `post`. The SPA must hold a CSRF cookie before it registers. The endpoint that issues the cookie belongs to Task 2.08 or 10.03. |
+| D3 | New accounts are active immediately. Email verification (`is_verified`) is Task 2.06. |
+| D4 | No registration throttle in 2.02. It can follow the cache decision in Task 2.03 (L4). |
+| D5 | No password confirmation field. The client does confirmation. |
+| D6 | Registration does not start a session. Sign-in is Task 2.03. |
+| D7 | Validation errors keep DRF's shape (`{"field": ["message"]}`). The envelope decision (R1) is deferred to Task 5.01. |
+
+### Notes
+
+- Task 2.03 extracts `AccountSerializer` from `RegisterSerializer` so both endpoints share one output shape. The 2.03 proposal (section 5.2) makes that change. Apply it when 2.03 is incorporated, and re-run the 2.02 tests.
+- The 2.02 proposal file (`docs/engineering/proposals/task-2.02-proposal.md`) is still in the working tree. It is removed when the owner confirms.
+
+## Task 2.03 — Login
+
+**Approved by the project owner on 2026-12-07, as recommended.** Status: Completed (see `docs/engineering/task-status.md`). The owner incorporated the code. Verification found one defect: the login throttle keyed authenticated requests by user id, so a successful login reset the budget and L4 was not met. The fix is `user/throttles.py` (`LoginRateThrottle`, keyed by IP on every request). Full suite after the fix: 282 passed, 1 skipped, coverage 100%.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| L1 | Failed login returns `400` with `{"detail": "Invalid email or password.", "code": "invalid_credentials"}`. Not `401`, because Task 2.01 keeps `403` for unauthenticated requests (R2). |
+| L2 | Unknown email, wrong password and inactive account return the same body. No account enumeration. |
+| L3 | Login response body is `email` and `public_id`, the same shape as registration (`AccountSerializer`). The session is in the cookie, never in the body. |
+| L4 | Throttle uses `ScopedRateThrottle`, scope `login`, `5/min` per IP, counting all attempts, with Django's default `LocMem` cache. The limit is per process. Redis needs separate owner approval (not in the approved stack). Tracked as an open risk until then. |
+| L5 | The login time is stored in the server-side session under `login_at` (Unix seconds). |
+| L6 | Sign-in enforces CSRF with `csrf_protect` on `post`, as for registration (Task 2.02, D2). |
+| L7 | The absolute-lifetime middleware fails closed. An authenticated session with no `login_at`, or older than `SESSION_ABSOLUTE_AGE`, is flushed. |
+
+### Consequences
+
+- `login()` cycles the session key (session fixation protection, Django).
+- `ModelBackend` refuses inactive users, so `authenticate()` returns `None` for them. That path returns the same error as a wrong password.
+- The throttle is not shared across processes until Redis is approved. Per-account throttling is not in this task and is a recommended follow-up.
+- `SESSION_SAVE_EVERY_REQUEST` writes the session row on every authenticated request. This is accepted at pilot scale (Task 2.01 consequence).
+- Task 2.02 decision D2 (CSRF on registration) and L6 (CSRF on login) need a CSRF cookie issued to the SPA before sign-in or registration. The endpoint that issues it belongs to Task 2.08 or 10.03.
+
+### Tests closed by 2.03
+
+| Test | Status |
+|---|---|
+| Login sets an `HttpOnly` session cookie, and `Secure` in production settings | Passing (`test_login.py`) |
+| Login cycles the session key | Passing (`test_login.py`) |
+| Session older than `SESSION_ABSOLUTE_AGE` since login is logged out, even if active | Passing (`test_login.py`) |
+| Idle session past `SESSION_COOKIE_AGE` is logged out; activity renews it | Passing (`test_login.py`) |
+| POST without a CSRF token is refused for a session-authenticated request | Passing (`test_login.py`) |
+| Login throttle returns `429` after the limit | Passing (`test_login.py`) |
