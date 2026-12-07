@@ -1,4 +1,4 @@
-"""Task 2.02 — Registration tests for `POST /api/auth/register/`.
+"""Task 2.02 — Registration tests for `POST /api/v1/auth/register/`.
 
 History: written first (red), per CLAUDE.md section 4. The owner has since
 incorporated the implementation, and all 33 tests pass. Keep these tests as the
@@ -34,28 +34,15 @@ Or from backend/app/:    python -m pytest user/tests/test_registration.py
 import pytest
 from django.contrib.auth import get_user_model
 from rest_framework import status
-from rest_framework.test import APIClient
 
-REGISTER_URL = "/api/auth/register/"
-PASSWORD = "Correct-Horse-9-battery"  # noqa: S105 - test fixture
-EMAIL = "alice@example.com"
+from user.tests.helpers import EMAIL, PASSWORD
+
+REGISTER_URL = "/api/v1/auth/register/"
 
 
 def _post(client, payload):
     """POST a JSON registration payload to the endpoint under test."""
     return client.post(REGISTER_URL, payload, format="json")
-
-
-@pytest.fixture
-def api():
-    """Plain client. Anonymous requests skip CSRF checks, as in production DRF."""
-    return APIClient()
-
-
-@pytest.fixture
-def csrf_api():
-    """Client that enforces CSRF checks, as a browser would send requests."""
-    return APIClient(enforce_csrf_checks=True)
 
 
 # --- Service (unit) -----------------------------------------------------------

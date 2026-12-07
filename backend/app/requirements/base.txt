@@ -1,4 +1,6 @@
 Django==5.2.20
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
+google-auth==2.63.1
 psycopg[binary]==3.3.9
+requests==2.34.2
