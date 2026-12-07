@@ -43,7 +43,7 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
-SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; read by the Task 2.03 middleware
+SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; enforced by user.middleware
 
 
 INSTALLED_APPS = [
@@ -66,6 +66,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "user.middleware.SessionAbsoluteLifetimeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -115,6 +116,9 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler",
     "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPagination",
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "5/min",  # Task 2.03; per IP, per process (see decision L4)
+    },
 }
 
 SPECTACULAR_SETTINGS = {
