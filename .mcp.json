@@ -1,0 +1,67 @@
+{
+  "mcpServers": {
+    "pycharm": {
+      "command": "C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\jbr\\bin\\java",
+      "args": [
+        "-classpath",
+        "C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\plugins\\mcpserver\\lib\\mcpserver-frontend.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\util-8.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.kotlinx.coroutines.core.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.ktor.client.cio.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.ktor.client.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.ktor.network.tls.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.ktor.io.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.ktor.utils.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.kotlinx.io.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.kotlinx.serialization.core.jar;C:\\Program Files\\JetBrains\\PyCharm 2026.1.1\\lib\\intellij.libraries.kotlinx.serialization.json.jar",
+        "com.intellij.mcpserver.stdio.McpStdioRunnerKt"
+      ],
+      "env": {
+        "IJ_MCP_SERVER_PORT": "64342"
+      }
+    },
+    "amos-remote": {
+      "type": "sse",
+      "url": "https://amos-remote-mcp-sr2wyyb7hq-lz.a.run.app/sse",
+      "headers": {
+        "Authorization": "Bearer ${AMOS_REMOTE_TOKEN}"
+      }
+    },
+    "mui-mcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@mui/mcp@latest"
+      ],
+      "env": {}
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ],
+      "env": {}
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp?client=claude-code-plugin"
+    },
+    "terraform": {
+      "type": "http",
+      "url": "https://mcp.terraform.io/mcp",
+      "headers": {
+        "Authorization": "Bearer ${TFE_TOKEN}"
+      }
+    },
+    "github": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "ghcr.io/github/github-mcp-server"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      },
+      "type": "stdio"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{% extends "email/general_email.html" %}
+{% block message %}
+<p style="font-size:16px;line-height:1.5;">Thanks for creating a SharpPace account. Use the link below to confirm your
+    email address. It expires in 24 hours.</p>
+<p style="margin:24px 0;"><a href="{{ link }}"
+                             style="background:#2c3e50;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;">Confirm
+    my email</a></p>
+<p style="font-size:14px;color:#555555;line-height:1.5;">If you did not create an account, you can ignore this
+    email.</p>
+{% endblock %}
