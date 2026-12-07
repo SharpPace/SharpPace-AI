@@ -118,3 +118,55 @@ SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; read by the Task
 | Idle session past `SESSION_COOKIE_AGE` is logged out; activity renews it | Passing (`test_login.py`) |
 | POST without a CSRF token is refused for a session-authenticated request | Passing (`test_login.py`) |
 | Login throttle returns `429` after the limit | Passing (`test_login.py`) |
+
+## Task 2.04 — Logout and token revocation
+
+**Approved by the project owner on 2026-12-07, decisions K1 to K5 as recommended.** Status: Approved for manual incorporation (see `docs/engineering/task-status.md`). The owner applies the code in the proposal (section 5 of `docs/engineering/proposals/task-2.04-proposal.md`) to `user/services.py`, `user/views.py` and `app_settings/urls.py`. The proposal file is removed after the owner confirms.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| K1 | `POST /api/auth/logout/` (name `auth-logout`) returns `204` with no body. |
+| K2 | Logout ends only the current session. Other sessions of the same user stay valid. |
+| K3 | Anonymous, repeated, forged, replayed and expired logout all return the same `204`. The response never reveals whether a session existed. |
+| K4 | Logout uses Django's `logout()`: it deletes the session row and clears the session cookie. It also deletes the row named by the cookie, because Django skips expired rows (option B, approved 2026-12-07). |
+| K5 | `csrf_protect` also covers anonymous logout, so a tokenless anonymous `POST` returns `403`. Same rule as login (L6) and registration (D2). The SPA must hold a CSRF cookie before logout. |
+
+### Tests
+
+`user/tests/test_logout.py`: 17 tests, written red before the code (16 fail on the missing route, 1 on the missing import). Shared fixtures are in `user/tests/conftest.py` and the shared helpers in `user/tests/helpers.py`. Expected full-suite result after incorporation is for the owner to report (CLAUDE.md section 4, step 8).
+
+## Task 2.05 — Password management
+
+**Approved by the project owner on 2026-12-07, all recommended answers (O1 to O5) accepted.** Status: Approved for manual incorporation (see `docs/engineering/task-status.md`). The owner applies the code in the proposal (section 5 of `docs/engineering/proposals/task-2.05-proposal.md`) to `user/services.py`, `user/serializers.py`, `user/throttles.py`, `user/views.py`, `app_settings/urls.py` and `app_settings/settings/base.py`. The proposal file is removed after the owner confirms.
+
+### Decisions
+
+| ID | Decision (approved) |
+|---|---|
+| P1 | `POST /api/auth/password/change/` (name `auth-password-change`). Requires a session. Body `current_password`, `new_password`. Returns `204`. Wrong current password returns `400` with `invalid_current_password`. `update_session_auth_hash` keeps the current session and ends the others. |
+| P2 | New passwords use `AUTH_PASSWORD_VALIDATORS` through one helper, `check_password_rules`, shared by registration, change and reset. Failures return `400` with `{"new_password": [...]}` (`{"password": [...]}` for registration, unchanged). |
+| P3 | Throttles `5/min`: `password_change` per user, `password_reset` and `password_reset_confirm` per IP. The IP key logic is shared with login through `IpScopedRateThrottle`. |
+| P4 | `POST /api/auth/password/reset/` (name `auth-password-reset`). Anonymous. Returns `202` with no body for every well-formed email. Email is sent only to active accounts. Unknown and deactivated accounts get the same response. |
+| P5 | Token from Django's `default_token_generator`, bound to the password hash. Lifetime `PASSWORD_RESET_TIMEOUT = 3600` (one hour). Differs from Amos's 10-minute pattern, on purpose (O2). |
+| P6 | A reset does not sign the user in. |
+| P7 | After a reset, every session of the user is invalid (session auth hash changes with the password). |
+| P8 | `POST /api/auth/password/reset/confirm/` (name `auth-password-reset-confirm`). Body `uid`, `token`, `new_password`. Returns `204`. `uid` is the URL-safe base64 of `public_id`, not the pk. Every invalid link returns `400` with `invalid_reset_link` and one message. A weak password returns `400` with `{"new_password": [...]}` and the token stays usable. |
+| P9 | `csrf_protect` on the anonymous reset request and confirm (same rule as L6, D2, K5). |
+
+Reset email link: `{FRONTEND_URL}/reset-password?uid={uid}&token={token}`. The email never contains the password or its hash.
+
+### Owner decisions on the open items
+
+| ID | Decision (approved) |
+|---|---|
+| O1 | Reset email is sent synchronously now. Celery is roadmap Task 11.03. The timing difference between known and unknown emails is recorded as an open risk. Revisit at Task 11.03 or 2.06. |
+| O2 | Reset link lifetime one hour (`PASSWORD_RESET_TIMEOUT = 3600`). |
+| O3 | `FRONTEND_URL` and `DEFAULT_FROM_EMAIL` keep local defaults in `base.py`. Production must set both. The SPA must implement the `/reset-password` route. |
+| O4 | Throttle rate 5 per minute on each of the three endpoints. |
+| O5 | Reset request returns `202`, empty body. |
+
+### Tests
+
+`user/tests/test_password_change.py` (14 cases) and `user/tests/test_password_reset.py` (34 cases), written red: 48 fail, each on a missing route, import or setting. `user/tests/test_logout.py` is refactored to the shared helpers in `user/tests/helpers.py` (assertions unchanged). Expected full-suite result after incorporation: 347 passed, 1 skipped, coverage 100%. The owner reports the actual result (CLAUDE.md section 4, step 8).

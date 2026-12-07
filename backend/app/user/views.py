@@ -1,19 +1,35 @@
-"""User views (Tasks 2.02 and 2.03).
+"""User views (Tasks 2.02 to 2.05).
 
-Public endpoints. Authentication classes follow the Task 2.01 session decision.
+Public endpoints use session authentication (Task 2.01). Throttles follow L4 (login)
+and P3 (password endpoints).
 """
 
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from user.serializers import AccountSerializer, LoginSerializer, RegisterSerializer
-from user.services import login_user, register_user
-from user.throttles import LoginRateThrottle
+from user.serializers import (
+    AccountSerializer,
+    LoginSerializer,
+    PasswordChangeSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
+    RegisterSerializer,
+)
+from user.services import (
+    change_password,
+    complete_password_reset,
+    login_user,
+    logout_user,
+    register_user,
+    request_password_reset,
+)
+from user.throttles import IpScopedRateThrottle, LoginRateThrottle
 
 
 class RegisterView(APIView):
@@ -48,3 +64,66 @@ class LoginView(APIView):
             password=serializer.validated_data["password"],
         )
         return Response(AccountSerializer(user).data, status=status.HTTP_200_OK)
+
+
+class LogoutView(APIView):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [AllowAny]
+
+    # Decision K5: csrf_protect also covers anonymous requests, so a third-party
+    # page cannot sign the user out. Authenticated requests are checked by DRF.
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        logout_user(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PasswordChangeView(APIView):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+    # Authenticated requests are keyed by user id, so the limit applies per account (P3).
+    # SessionAuthentication enforces CSRF for this endpoint (authenticated POST).
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "password_change"
+
+    def post(self, request):
+        serializer = PasswordChangeSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        change_password(
+            request,
+            current_password=serializer.validated_data["current_password"],
+            new_password=serializer.validated_data["new_password"],
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PasswordResetRequestView(APIView):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [AllowAny]
+    throttle_classes = [IpScopedRateThrottle]
+    throttle_scope = "password_reset"
+
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        # Same 202 whether, or not the account exists (P4).
+        request_password_reset(email=serializer.validated_data["email"])
+        return Response(status=status.HTTP_202_ACCEPTED)
+
+
+class PasswordResetConfirmView(APIView):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [AllowAny]
+    throttle_classes = [IpScopedRateThrottle]
+    throttle_scope = "password_reset_confirm"
+
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        complete_password_reset(
+            serializer.validated_data["user"],
+            new_password=serializer.validated_data["new_password"],
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)

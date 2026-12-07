@@ -36,74 +36,31 @@ from datetime import timedelta
 
 import pytest
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
-from django.core.cache import cache
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.test import APIClient
 
-LOGIN_URL = "/api/auth/login/"
-# Protected test endpoint from urls_probe.py. It exists only in tests.
-PROBE_URL = "/test-probe/whoami/"
-PROBE_URLCONF = "user.tests.urls_probe"
-PASSWORD = "Correct-Horse-9-battery"  # noqa: S105 - test fixture
+from user.tests.helpers import (
+    EMAIL,
+    LOGIN_URL,
+    PASSWORD,
+    PROBE_URL,
+    PROBE_URLCONF,
+)
+from user.tests.helpers import (
+    logged_in as _logged_in,
+)
+from user.tests.helpers import (
+    login as _login,
+)
+from user.tests.helpers import (
+    session_key as _session_key,
+)
+
 WRONG_PASSWORD = "Wrong-Horse-9-battery"  # noqa: S105 - test fixture
-EMAIL = "alice@example.com"
 # The single failure body for wrong password, unknown email and inactive account (L1, L2).
 GENERIC_FAILURE = {"detail": "Invalid email or password.", "code": "invalid_credentials"}
-
-
-@pytest.fixture(autouse=True)
-def _clear_throttle_cache():
-    """Clear the login counter before and after each test.
-
-    The throttle counts in Django's cache. The cache is shared across tests, so
-    without this a later test would see the attempts of an earlier one.
-    """
-    cache.clear()
-    yield
-    cache.clear()
-
-
-@pytest.fixture
-def api():
-    """Plain client. Anonymous requests skip CSRF checks, as in production DRF."""
-    return APIClient()
-
-
-@pytest.fixture
-def csrf_api():
-    """Client that enforces CSRF checks, as a browser would send requests."""
-    return APIClient(enforce_csrf_checks=True)
-
-
-@pytest.fixture
-def user(db):
-    """A known active account to log in with."""
-    return get_user_model().objects.create_user(email=EMAIL, password=PASSWORD)
-
-
-def _login(client, email=EMAIL, password=PASSWORD):
-    """POST a login attempt. Returns the response without asserting anything."""
-    return client.post(LOGIN_URL, {"email": email, "password": password}, format="json")
-
-
-def _logged_in(client):
-    """Log in and assert success first.
-
-    Tests that go on to check sessions call this. If the login itself fails,
-    the test reports that failure, not a confusing `KeyError` later.
-    """
-    res = _login(client)
-    assert res.status_code == status.HTTP_200_OK, res.content
-    return client
-
-
-def _session_key(client):
-    """The session id from the client's `sessionid` cookie."""
-    return client.cookies["sessionid"].value
 
 
 # --- Settings (unit) ----------------------------------------------------------

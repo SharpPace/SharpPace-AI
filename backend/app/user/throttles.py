@@ -1,17 +1,18 @@
-"""Throttles for the `user` app (Task 2.03).
-Decision L4: the login limit counts every attempt from one IP, whether or not
-the caller has a session.
+"""Throttles for the `user` app (Tasks 2.03 to 2.05).
+
+Decisions L4 (login) and P3 (password endpoints): counts are per IP address,
+on every request, whether the caller has a session.
 """
 
 from rest_framework.throttling import ScopedRateThrottle
 
 
-class LoginRateThrottle(ScopedRateThrottle):
-    """Key login attempts by IP only.
+class IpScopedRateThrottle(ScopedRateThrottle):
+    """Key requests by IP only.
+
     ScopedRateThrottle keys anonymous requests by IP and authenticated requests
-    by user id. After a successful login, the same client would get a fresh
-    budget, so the 5-per-minute limit would not count all attempts. This class
-    always keys by IP.
+    by user id. For login and the anonymous reset endpoints, a successful request
+    would then reset the budget, so the key is always the IP here.
     """
 
     def get_cache_key(self, request, view):
@@ -19,3 +20,7 @@ class LoginRateThrottle(ScopedRateThrottle):
             "scope": self.scope,
             "ident": self.get_ident(request),
         }
+
+
+class LoginRateThrottle(IpScopedRateThrottle):
+    """Login attempts from one IP (L4). Uses the `login` scope."""

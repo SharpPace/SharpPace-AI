@@ -1,4 +1,4 @@
-"""Serializers for the `user` app (Tasks 2.02 and 2.03).
+"""Serializers for the `user` app (Tasks 2.02 to 2.05).
 
 Validate input and shape output. Business rules live in user/services.py.
 """
@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from user.models import normalize_email
+from user.services import user_for_reset_link
 
 
 def _password_field():
@@ -17,6 +18,18 @@ def _password_field():
         trim_whitespace=False,
         style={"input_type": "password"},
     )
+
+
+def check_password_rules(password, user, field):
+    """Run AUTH_PASSWORD_VALIDATORS and raise a DRF field error under `field` (P2).
+
+    Shared by registration, password change and reset confirmation, so all three
+    apply the same rules.
+    """
+    try:
+        validate_password(password, user=user)
+    except DjangoValidationError as exc:
+        raise serializers.ValidationError({field: list(exc.messages)}) from exc
 
 
 class AccountSerializer(serializers.Serializer):
@@ -37,13 +50,36 @@ class RegisterSerializer(AccountSerializer):
 
     def validate(self, attrs):
         candidate = get_user_model()(email=attrs["email"])
-        try:
-            validate_password(attrs["password"], user=candidate)
-        except DjangoValidationError as exc:
-            raise serializers.ValidationError({"password": list(exc.messages)}) from exc
+        check_password_rules(attrs["password"], candidate, "password")
         return attrs
 
 
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField(max_length=254)
     password = _password_field()
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current_password = _password_field()
+    new_password = _password_field()
+
+    def validate(self, attrs):
+        check_password_rules(attrs["new_password"], self.context["request"].user, "new_password")
+        return attrs
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField(max_length=128)
+    token = serializers.CharField(max_length=256)
+    new_password = _password_field()
+
+    def validate(self, attrs):
+        # Raises InvalidResetLinkError for any invalid link, before the password is checked.
+        user = user_for_reset_link(uid=attrs["uid"], token=attrs["token"])
+        check_password_rules(attrs["new_password"], user, "new_password")
+        attrs["user"] = user
+        return attrs

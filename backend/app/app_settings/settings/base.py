@@ -45,6 +45,11 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
 SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; enforced by user.middleware
 
+# Task 2.05 password reset
+FRONTEND_URL = env_str("FRONTEND_URL", "http://localhost:5173")  # reset links point here (O3)
+DEFAULT_FROM_EMAIL = env_str("DJANGO_DEFAULT_FROM_EMAIL", "no-reply@localhost")  # set in production (O3)
+PASSWORD_RESET_TIMEOUT = 60 * 60  # reset link valid for one hour (P5, open decision O2)
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -118,6 +123,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPagination",
     "DEFAULT_THROTTLE_RATES": {
         "login": "5/min",  # Task 2.03; per IP, per process (see decision L4)
+        "password_change": "5/min",  # Task 2.05 (P3); per user
+        "password_reset": "5/min",  # Task 2.05 (P3); per IP, per process
+        "password_reset_confirm": "5/min",  # Task 2.05 (P3); per IP, per process
     },
 }
 
