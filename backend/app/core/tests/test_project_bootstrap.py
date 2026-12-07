@@ -140,8 +140,8 @@ def test_required_apps_are_registered(app_label):
 
 def test_no_business_app_is_registered_in_phase_1():
     # Business modules are built in Phases 2–9 on a stable foundation.
+    # `accounts` and `audit` are the approved Phase 2 apps (Task 2.09, STRUCT-1), so they are not listed here.
     business = {
-        "accounts",
         "organisations",
         "permissions",
         "agents",
@@ -149,7 +149,6 @@ def test_no_business_app_is_registered_in_phase_1():
         "conversations",
         "support",
         "integrations",
-        "audit",
         "analytics",
     }
     registered = {app.split(".")[-1] for app in settings.INSTALLED_APPS}

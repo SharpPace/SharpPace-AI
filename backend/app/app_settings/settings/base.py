@@ -50,6 +50,9 @@ FRONTEND_URL = env_str("FRONTEND_URL", "http://localhost:5173")  # reset links p
 DEFAULT_FROM_EMAIL = env_str(
     "DJANGO_DEFAULT_FROM_EMAIL", "no-reply@localhost"
 )  # set in production (O3)
+GOOGLE_CLIENT_ID = env_str(
+    "GOOGLE_CLIENT_ID", ""
+)  # OAuth client id for ID-token checks; configuration, not a secret (G4)
 PASSWORD_RESET_TIMEOUT = 60 * 60  # reset link valid for one hour (P5, open decision O2)
 EMAIL_VERIFICATION_TIMEOUT = 60 * 60 * 24  # verification link valid for 24 hours (V4)
 
@@ -64,6 +67,8 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "core",
     "user",
+    "accounts",
+    "audit",
 ]
 
 MIDDLEWARE = [

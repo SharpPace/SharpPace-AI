@@ -25,6 +25,8 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
 
+from audit.models import AuditEvent
+from audit.services import record_event
 from core.exceptions import DomainError
 from user.emails import send_password_reset_email, send_verification_email
 from user.models import normalize_email
@@ -33,6 +35,9 @@ logger = logging.getLogger(__name__)
 
 SESSION_LOGIN_AT_KEY = "login_at"
 EMAIL_VERIFICATION_SALT = "user.email_verification"  # separates these tokens from reset tokens (V3)
+GOOGLE_SIGN_IN_EVENT = "auth.google_sign_in"
+GOOGLE_SIGN_IN_SUCCESS = AuditEvent.OUTCOME_SUCCESS
+GOOGLE_SIGN_IN_FAILURE = AuditEvent.OUTCOME_FAILURE
 
 
 class InvalidCredentialsError(DomainError):
@@ -138,6 +143,26 @@ def _end_sessions_of(user):
         Session.objects.filter(session_key__in=keys).delete()
 
 
+def start_session(request, user):
+    """Log `user` in and record the login time (G7, L5). Shared by password and Google sign-in.
+
+    login() cycles the session key (session fixation protection). The login time
+    is stored for the absolute-lifetime middleware (L7).
+    """
+    login(request, user)
+    request.session[SESSION_LOGIN_AT_KEY] = int(timezone.now().timestamp())
+
+
+def record_google_sign_in_event(*, outcome, user=None, reason=""):
+    """Write the audit row for one Google sign-in attempt (G8). Never stores the token or claims."""
+    return record_event(
+        event_type=GOOGLE_SIGN_IN_EVENT,
+        outcome=outcome,
+        user=user,
+        reason=reason,
+    )
+
+
 def register_user(*, email, password):
     """Create an active, unprivileged, unverified account and send its verification link (V2, V8).
 
@@ -160,8 +185,7 @@ def login_user(request, *, email, password):
     user = authenticate(request, username=normalize_email(email), password=password)
     if user is None:
         raise InvalidCredentialsError()
-    login(request, user)
-    request.session[SESSION_LOGIN_AT_KEY] = int(timezone.now().timestamp())
+    start_session(request, user)
     return user
 
 
