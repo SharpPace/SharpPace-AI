@@ -21,6 +21,8 @@ RESET_CONFIRM_URL = "/api/v1/auth/password/reset/confirm/"
 REGISTER_URL = "/api/v1/auth/register/"
 VERIFY_EMAIL_URL = "/api/v1/auth/email/verify/"  # noqa: S105 - a URL, not a password
 RESEND_VERIFICATION_URL = "/api/v1/auth/email/verify/resend/"
+CSRF_URL = "/api/v1/auth/csrf/"
+ME_URL = "/api/v1/auth/me/"
 # Protected test endpoint from urls_probe.py. It exists only in tests.
 PROBE_URL = "/test-probe/whoami/"
 PROBE_URLCONF = "user.tests.urls_probe"

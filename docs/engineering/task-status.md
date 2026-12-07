@@ -65,7 +65,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 2.05 | Password management | Completed | — | Decisions O1–O5 and E1–E7 approved 2026-12-07 as recommended. Code incorporated by the owner and in commit ca7f782. Full suite at completion (with 2.04, 2.06): 397 passed, 1 skipped, coverage 100% |
 | 2.06 | Email verification | Completed | — | Decisions V1–V8 approved 2026-12-07 as recommended; recorded in phases/phase-02-identity-and-authentication/phase-02-spec.md. Migration 0002_user_is_verified. Red tests (30) now green. Full suite at completion: 397 passed, 1 skipped, 0 failed, coverage 100%. Auth routes moved to api/v1 with user/urls.py (U1 to U4) |
 | 2.07 | Account lifecycle | Planned | — |  |
-| 2.08 | Authentication APIs | Planned | — |  |
+| 2.08 | Authentication APIs | Approved for manual incorporation | — | Proposal approved by the project owner with Q1 (no refresh endpoint; sliding renewal), Q2 (keep `{"detail", "code"}`, R1) and Q3 (profile PATCH shares the `password_change` throttle scope). Adds `GET /api/v1/auth/csrf/`, `GET` and `PATCH /api/v1/auth/me/`. Red tests: user/tests/test_profile_and_csrf.py (22; 21 fail on missing routes, 1 guard passes). Owner incorporates user/views.py, user/urls.py and user/serializers.py from docs/engineering/proposals/task-2.08-proposal.md section 4 |
 | 2.09 | Google sign-in | Planned | — | Moved from Phase 1 (1.09) by project-owner decision. Runs after normal login (2.03) and the 2.01 token strategy. Approach (ID-token verification vs allauth) pending owner decision |
 
 ### Phase 3 — Multi-tenancy and RBAC

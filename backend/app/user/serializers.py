@@ -1,4 +1,4 @@
-"""Serializers for the `user` app (Tasks 2.02 to 2.05).
+"""Serializers for the `user` app (Tasks 2.02 to 2.08).
 
 Validate input and shape output. Business rules live in user/services.py.
 """
@@ -37,6 +37,19 @@ class AccountSerializer(serializers.Serializer):
 
     email = serializers.EmailField(max_length=254)
     public_id = serializers.UUIDField(read_only=True)
+
+
+class ProfileSerializer(AccountSerializer):
+    """Output shape for the signed-in profile (M1, M6)."""
+
+    is_verified = serializers.BooleanField(read_only=True)
+
+
+class ProfileUpdateSerializer(serializers.Serializer):
+    """Input for a profile update (M2, M3). Only the email and the current password are read."""
+
+    email = serializers.EmailField(max_length=254)
+    current_password = _password_field()
 
 
 class RegisterSerializer(AccountSerializer):

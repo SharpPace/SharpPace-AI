@@ -1,12 +1,12 @@
-"""User views (Tasks 2.02 to 2.06).
+"""User views (Tasks 2.02 to 2.08).
 
 Public endpoints use session authentication (Task 2.01). Throttles follow L4 (login),
-P3 (password endpoints) and V5 and V6 (email verification).
+P3 (password endpoints and profile update), and V5 and V6 (email verification).
 """
 
 from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import csrf_protect
-from rest_framework import status
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from rest_framework import generics, status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -19,6 +19,8 @@ from user.serializers import (
     PasswordChangeSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
+    ProfileSerializer,
+    ProfileUpdateSerializer,
     RegisterSerializer,
     VerifyEmailSerializer,
 )
@@ -30,9 +32,23 @@ from user.services import (
     register_user,
     request_password_reset,
     resend_verification_email,
+    update_profile,
     verify_email,
 )
 from user.throttles import IpScopedRateThrottle, LoginRateThrottle
+
+
+class CsrfView(APIView):
+    """Issue the CSRF cookie the SPA needs before an anonymous POST (C1, D2, L6, P9, V6, K5)."""
+
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [AllowAny]
+    http_method_names = ["get", "head", "options"]
+
+    @method_decorator(ensure_csrf_cookie)
+    def get(self, request):
+        """Return 204 and set the CSRF cookie. No body."""
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class RegisterView(APIView):
@@ -98,6 +114,42 @@ class PasswordChangeView(APIView):
             new_password=serializer.validated_data["new_password"],
         )
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProfileView(generics.RetrieveUpdateAPIView):
+    """Read the signed-in profile (GET) or change its email (PATCH) (M1, M2, M4, A5, A7).
+
+    PUT is not offered. A profile change always names the current password, so only
+    a partial update is accepted. The email rules are in user/services.py (update_profile).
+    """
+
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+    serializer_class = ProfileSerializer
+    http_method_names = ["get", "patch", "head", "options"]
+    # Shares the password_change budget on purpose: both routes check the current password (P3).
+    throttle_scope = "password_change"
+
+    def get_throttles(self):
+        """Limit the password check (PATCH) only. Reading the profile is not throttled."""
+        if self.request.method == "PATCH":
+            return [ScopedRateThrottle()]
+        return []
+
+    def get_object(self):
+        """Return the signed-in account (M1)."""
+        return self.request.user
+
+    def update(self, request, *args, **kwargs):
+        """Validate the input and call update_profile (M2). Partial updates only."""
+        serializer = ProfileUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = update_profile(
+            request.user,
+            email=serializer.validated_data["email"],
+            current_password=serializer.validated_data["current_password"],
+        )
+        return Response(ProfileSerializer(user).data, status=status.HTTP_200_OK)
 
 
 class PasswordResetRequestView(APIView):
