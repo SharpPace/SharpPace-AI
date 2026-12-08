@@ -21,16 +21,16 @@ therefore exercised on `TenantRole`, which is tenant-owned.
 """
 
 import pytest
+from django.apps import apps
+
+from core.exceptions import DomainNotFoundError
+from core.models import BaseModel
 from core.tenancy import (
     TenantManager,
     TenantOwnedModel,
     TenantQuerySet,
     get_tenant_object_or_404,
 )
-from django.apps import apps
-
-from core.exceptions import DomainNotFoundError
-from core.models import BaseModel
 from permissions.models import TenantRole
 
 
