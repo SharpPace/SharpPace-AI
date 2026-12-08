@@ -1,16 +1,12 @@
-"""Audit records (Task 2.09). Sign-in events for now.
+"""Audit records (Tasks 2.09, 3.06). Identifiers and short codes only — never secrets."""
 
-Each row holds identifiers, an outcome and a short code only. Append-only
-enforcement is a follow-up task (guide 13).
-"""
+import uuid
 
 from django.conf import settings
 from django.db import models
 
 
 class AuditEvent(models.Model):
-    """One audited event. `reason` holds a short error code, never a credential or message body."""
-
     OUTCOME_SUCCESS = "success"
     OUTCOME_FAILURE = "failure"
     OUTCOME_CHOICES = [
@@ -36,3 +32,40 @@ class AuditEvent(models.Model):
 
     def __str__(self):
         return f"{self.event_type}: {self.outcome}"
+
+
+class AuthorizationAuditEvent(models.Model):
+    """Append-only record of a tenant authorization change (rbac-design 7)."""
+
+    public_id = models.UUIDField(unique=True, default=uuid.uuid4, editable=False)
+    occurred_at = models.DateTimeField(auto_now_add=True)
+    actor_type = models.CharField(max_length=16, default="member")
+    event_type = models.CharField(max_length=64)
+    target_type = models.CharField(max_length=64, blank=True)
+    target_ref = models.CharField(max_length=64, blank=True)
+    correlation_id = models.CharField(max_length=64, blank=True)
+    context = models.JSONField(default=dict, blank=True)
+    organisation = models.ForeignKey(
+        "organisations.Organisation",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="authorization_audit_events",
+    )
+    actor_membership = models.ForeignKey(
+        "organisations.OrganisationMembership",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="authorization_audit_events",
+    )
+
+    class Meta:
+        ordering = ["-occurred_at"]
+        indexes = [
+            models.Index(fields=["organisation", "occurred_at"], name="authz_audit_org_time_idx"),
+            models.Index(fields=["target_type", "target_ref"], name="authz_audit_target_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.event_type} ({self.target_type}:{self.target_ref})"

@@ -6,6 +6,7 @@ P3 (password endpoints and profile update), and V5 and V6 (email verification).
 
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -45,6 +46,7 @@ class CsrfView(APIView):
     permission_classes = [AllowAny]
     http_method_names = ["get", "head", "options"]
 
+    @extend_schema(request=None, responses={204: None})
     @method_decorator(ensure_csrf_cookie)
     def get(self, request):
         """Return 204 and set the CSRF cookie. No body."""
@@ -55,6 +57,7 @@ class RegisterView(APIView):
     authentication_classes = [SessionAuthentication]
     permission_classes = [AllowAny]
 
+    @extend_schema(request=RegisterSerializer, responses={201: AccountSerializer})
     @method_decorator(csrf_protect)
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -73,6 +76,7 @@ class LoginView(APIView):
     throttle_classes = [LoginRateThrottle]
     throttle_scope = "login"
 
+    @extend_schema(request=LoginSerializer, responses={200: AccountSerializer})
     @method_decorator(csrf_protect)
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -91,6 +95,7 @@ class LogoutView(APIView):
 
     # Decision K5: csrf_protect also covers anonymous requests, so a third-party
     # page cannot sign the user out. Authenticated requests are checked by DRF.
+    @extend_schema(request=None, responses={204: None})
     @method_decorator(csrf_protect)
     def post(self, request):
         logout_user(request)
@@ -105,6 +110,7 @@ class PasswordChangeView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "password_change"
 
+    @extend_schema(request=PasswordChangeSerializer, responses={204: None})
     def post(self, request):
         serializer = PasswordChangeSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
@@ -158,6 +164,7 @@ class PasswordResetRequestView(APIView):
     throttle_classes = [IpScopedRateThrottle]
     throttle_scope = "password_reset"
 
+    @extend_schema(request=PasswordResetRequestSerializer, responses={202: None})
     @method_decorator(csrf_protect)
     def post(self, request):
         serializer = PasswordResetRequestSerializer(data=request.data)
@@ -173,6 +180,7 @@ class PasswordResetConfirmView(APIView):
     throttle_classes = [IpScopedRateThrottle]
     throttle_scope = "password_reset_confirm"
 
+    @extend_schema(request=PasswordResetConfirmSerializer, responses={204: None})
     @method_decorator(csrf_protect)
     def post(self, request):
         serializer = PasswordResetConfirmSerializer(data=request.data)
@@ -192,6 +200,7 @@ class VerifyEmailView(APIView):
     throttle_classes = [IpScopedRateThrottle]
     throttle_scope = "email_verify"
 
+    @extend_schema(request=VerifyEmailSerializer, responses={204: None})
     @method_decorator(csrf_protect)
     def post(self, request):
         serializer = VerifyEmailSerializer(data=request.data)
@@ -213,6 +222,7 @@ class ResendVerificationView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "email_verification_resend"
 
+    @extend_schema(request=None, responses={202: None})
     def post(self, request):
         resend_verification_email(request.user)
         return Response(status=status.HTTP_202_ACCEPTED)

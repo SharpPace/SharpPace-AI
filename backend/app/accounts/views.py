@@ -2,6 +2,7 @@
 
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny
@@ -30,6 +31,7 @@ class GoogleSignInView(APIView):
     throttle_scope = "login"
     http_method_names = ["post", "head", "options"]
 
+    @extend_schema(request=GoogleSignInSerializer, responses={200: AccountSerializer})
     @method_decorator(csrf_protect)
     def post(self, request):
         """Verify the token, sign the account in, and audit the attempt."""

@@ -29,8 +29,9 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 PHASE_01 = REPO_ROOT / "docs/engineering/phases/phase-01-django-project-foundation/PHASE-01.md"
 
 # Apps that exist in the project now. `accounts` and `audit` are approved for
-# Phase 2 (Task 2.09, STRUCT-1), so they are installed from that task onward.
-INSTALLED_PROJECT_APPS = {"core", "user", "accounts", "audit"}
+# Phase 2 (Task 2.09, STRUCT-1); `organisations` is the approved Phase 3 app
+# (Task 3.01). Each is installed from the task that creates it onward.
+INSTALLED_PROJECT_APPS = {"core", "user", "accounts", "audit", "organisations", "permissions"}
 
 # Approved map (proposal section 4). Only the first two exist; the rest are
 # created in the phase that first needs them.
