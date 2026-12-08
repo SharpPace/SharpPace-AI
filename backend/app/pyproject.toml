@@ -7,7 +7,7 @@ dependencies = []
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "app_settings.settings.test"
 python_files = ["test_*.py"]
-testpaths = ["core", "user"]  # add each feature app here when its phase starts
+testpaths = ["core", "user", "organisations", "permissions", "audit"]  # add each feature app here when its phase starts
 addopts = "--reuse-db --strict-markers -ra"
 filterwarnings = ["error"]
 markers = [
