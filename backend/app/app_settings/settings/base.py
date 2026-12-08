@@ -69,6 +69,8 @@ INSTALLED_APPS = [
     "user",
     "accounts",
     "audit",
+    "organisations",
+    "permissions",
 ]
 
 MIDDLEWARE = [
@@ -79,6 +81,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "user.middleware.SessionAbsoluteLifetimeMiddleware",
+    "organisations.middleware.TenantResolutionMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
