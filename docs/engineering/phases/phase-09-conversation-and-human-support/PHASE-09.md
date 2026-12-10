@@ -133,3 +133,39 @@ Define:
 - Status.
 - Escalation history.
 
+## Tasks moved from Phase 5
+
+Moved from Phase 5 by decision P5-S1 (`docs/engineering/proposals/phase-05-consolidated-proposal.md` §1, P5-S1). Task numbers are unchanged for traceability.
+
+### Task 5.07 — Conversation APIs
+
+Implement:
+
+- Start conversation.
+- Retrieve conversation.
+- List conversations.
+- Retrieve messages.
+- Send message.
+- Update conversation status.
+- Assign conversation.
+
+### Task 5.08 — Support APIs
+
+Implement:
+
+- Create support ticket.
+- Retrieve ticket.
+- Assign ticket.
+- Update priority.
+- Update status.
+- Record resolution.
+
+### Task 5.09 — Escalation APIs
+
+Implement:
+
+- Create escalation.
+- Assign escalation.
+- Retrieve escalation.
+- Update escalation status.
+- Resolve escalation.
