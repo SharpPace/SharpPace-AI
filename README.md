@@ -78,3 +78,29 @@ The last command applies formatting. The first two only report.
 ### Migrations
 
 Do not run `makemigrations` in the shared branch without approval. Migrations are proposed in Markdown first (`CLAUDE.md` §4, step 10). Django's built-in migrations apply on first use of the database.
+
+## AI service commands
+
+The AI service (FastAPI + LangGraph) lives in `ai/`. It uses its own virtual environment at `ai/.venv`. It has no database, so no Compose services are needed to test it.
+
+### Run the AI tests
+
+```
+.\scripts\run-ai-tests.ps1
+.\scripts\run-ai-tests.ps1 tests/unit -v
+```
+
+The script runs pytest with coverage from `ai/`. Coverage must stay at or above 80% (`fail_under` in `ai/pyproject.toml`).
+
+### Run the AI server locally
+
+The service needs `AI_*` settings. Copy them from `.env.example` into your local `.env`, and set `AI_INTERNAL_TOKEN` to a value of at least 16 characters. Do not commit real values. Then:
+
+```
+cd ai
+.\.venv\Scripts\python.exe -m uvicorn src.main:create_app --factory --host 127.0.0.1 --port 8001
+```
+
+Liveness: `http://127.0.0.1:8001/health`. Readiness: `http://127.0.0.1:8001/health/ready`.
+
+The AI service is not in `docker-compose.yml` yet. `ai/Dockerfile` exists but is not wired into Compose. Real Bedrock calls need the model ID and region confirmed first (open decision D-5).
