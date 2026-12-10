@@ -62,6 +62,20 @@
         "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
       },
       "type": "stdio"
+    },
+    "langgraph-docs-mcp": {
+      "command": "C:\\Users\\XPS\\.local\\bin\\uvx.exe",
+      "args": [
+        "--refresh",
+        "--from",
+        "llmstxt-mcp-server",
+        "mcpdoc",
+        "--urls",
+        "LangGraph:https://langchain-ai.github.io/langgraph/llms.txt",
+        "LangChain:https://python.langchain.com/llms.txt",
+        "--transport",
+        "stdio"
+      ]
     }
   }
 }
