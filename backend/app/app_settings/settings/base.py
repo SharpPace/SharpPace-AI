@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "audit",
     "organisations",
     "permissions",
+    "agents",
 ]
 
 MIDDLEWARE = [

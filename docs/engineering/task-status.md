@@ -16,7 +16,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 1 | Django project foundation | Completed (closed 2026-12-06) |
 | 2 | Identity and authentication | In progress (2.02 to 2.09 completed; 2.01 to be confirmed) |
 | 3 | Multi-tenancy and RBAC | Completed (3.01–3.14; 3.04–3.14 approved by project owner 2026-12-08, code in commit 356a702, backend suite 938 passed, coverage 100%) |
-| 4 | Core business domain | Planned |
+| 4 | Core business domain | In progress (consolidated proposal approved 2026-12-09; 4.01–4.03 completed; 4.14, 4.15 approved for incorporation; 4.04–4.13 deferred to mapped phases per OB-1) |
 | 5 | Core REST API | Planned |
 | 6 | AI service foundation | Planned |
 | 7 | Knowledge and RAG | Planned |
@@ -91,22 +91,21 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
-| 4.01 | Agent model | Planned | — |  |
-| 4.02 | Agent configuration | Planned | — |  |
-| 4.03 | Agent publishing and lifecycle | Planned | — |  |
-| 4.04 | Knowledge base | Planned | — |  |
-| 4.05 | Knowledge sources | Planned | — |  |
-| 4.06 | Document management | Planned | — |  |
-| 4.07 | Knowledge processing records | Planned | — |  |
-| 4.08 | Conversations | Planned | — |  |
-| 4.09 | Messages | Planned | — |  |
-| 4.10 | Customer records | Planned | — |  |
-| 4.11 | Support tickets | Planned | — |  |
-| 4.12 | Escalations | Planned | — |  |
-| 4.13 | Integrations | Planned | — |  |
-| 4.14 | Audit events | Planned | — |  |
-| 4.15 | Model relationship verification | Planned | — |  |
-
+| 4.01 | Agent model | Completed | — | Consolidated proposal `docs/engineering/proposals/phase-04-consolidated-proposal.md` §4. `Agent` (app `agents`, inherits `core.tenancy.TenantOwnedModel`). Tests `agents/tests/test_agent_model.py` (26). OD-1 applied (`UniqueConstraint(organisation, name)`). Migration `agents/migrations/0001_initial.py`. |
+| 4.02 | Agent configuration | Completed | — | Consolidated proposal §4 (`AgentVersion`, immutable published versions, draft guard) and §7 (`validate_agent_configuration`). Migration `agents/migrations/0002_agentversion.py` (composite tenant FK, RunSQL). Tests `agents/tests/test_agent_version_model.py`, `test_agent_configuration_validation.py`. One strict xfail remains until the PostgreSQL immutability trigger lands (proposal §14.1). |
+| 4.03 | Agent publishing and lifecycle | Completed | — | Consolidated proposal §6 (`agents/services.py` lifecycle state machine: draft, publish, activate, rollback, pause, resume, archive; row locks; one audit event per transition). Tests `agents/tests/test_agent_lifecycle_service.py` (39 passed). The `Agent.active_version` composite FK is migration `0003_agent_active_version.py` (created; verified by 4.15). |
+| 4.04 | Knowledge base | Planned | — | Deferred to Phase 7 (`knowledge` app) per OB-1. |
+| 4.05 | Knowledge sources | Planned | — | Deferred to Phase 7 per OB-1. |
+| 4.06 | Document management | Planned | — | Deferred to Phase 7 per OB-1. |
+| 4.07 | Knowledge processing records | Planned | — | Deferred to Phase 7 per OB-1. |
+| 4.08 | Conversations | Planned | — | Deferred to Phase 9 (`conversations` app) per OB-1. |
+| 4.09 | Messages | Planned | — | Deferred to Phase 9 per OB-1. |
+| 4.10 | Customer records | Planned | — | Deferred to Phase 9 per OB-1. |
+| 4.11 | Support tickets | Planned | — | Deferred to Phase 9 (`support` app) per OB-1. |
+| 4.12 | Escalations | Planned | — | Deferred to Phase 9 (`support` app) per OB-1. |
+| 4.13 | Integrations | Planned | — | Deferred to Phase 8 (`integrations` app) per OB-1. |
+| 4.14 | Audit events | Completed | — | Consolidated proposal §4/§8: `DomainAuditEvent` in existing `audit` app (immutable snapshots, append-only), `record_domain_event` writer with 8 KB payload check, and `core.audit` bridge. Migration `audit/migrations/0003_domainauditevent.py`. Tests `audit/tests/test_domain_audit_event.py` (19 passed). |
+| 4.15 | Model relationship verification | In progress (tests GREEN: 16 passed) | — | Consolidated proposal §5/§12: `core/tests/test_phase4_model_relationships.py`. Migration `agents/migrations/0003_agent_active_version.py` (composite FK for `active_version`, proposal §10.1) created on owner request. Pending: the written review appended to `phase-04-spec.md`. |
 ### Phase 5 — Core REST API
 
 | Task | Title | Status | Jira | Notes |
