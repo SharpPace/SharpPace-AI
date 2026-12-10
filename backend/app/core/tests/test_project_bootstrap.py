@@ -143,8 +143,8 @@ def test_no_business_app_is_registered_in_phase_1():
     # `accounts` and `audit` are the approved Phase 2 apps (Task 2.09, STRUCT-1), so they are not listed here.
     # `organisations` is the approved Phase 3 app (Task 3.01), so it is not listed here either.
     # `permissions` is the approved Phase 3 app (Task 3.04), so it is not listed here either.
+    # `agents` is the approved Phase 4 app (Task 4.01), so it is not listed here either.
     business = {
-        "agents",
         "knowledge",
         "conversations",
         "support",

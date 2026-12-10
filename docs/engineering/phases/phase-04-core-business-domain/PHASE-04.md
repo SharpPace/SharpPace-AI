@@ -5,6 +5,8 @@
 
 All models must follow the approved ERD and tenant model.
 
+**Scope (decision OB-1, owner-approved 2026-12-09).** Phase 4 covers the `agents` app (tasks 4.01–4.03), the domain audit event in the `audit` app (4.14) and model relationship verification (4.15). Tasks 4.04–4.13 moved to later phases so that each domain is built in the phase that owns it. Their full text is kept in the target phase file, with the original task number, so traceability is preserved. Approved designs are in `docs/engineering/proposals/phase-04-consolidated-proposal.md`; the review record is in `phase-04-spec.md` in this folder. Status is kept only in `docs/engineering/task-status.md`.
+
 ### Task 4.01 — Agent model
 
 Define:
@@ -49,131 +51,43 @@ Define:
 
 ### Task 4.04 — Knowledge base
 
-Define:
-
-- Knowledge base.
-- Organisation.
-- Name.
-- Description.
-- Status.
-- Ownership.
-- Timestamps.
+Moved to Phase 7 (OB-1). Full text: `PHASE-07.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.05 — Knowledge sources
 
-Define supported source types:
-
-- Website.
-- Document.
-- Manually entered content.
-
-Track:
-
-- Source identity.
-- Original location.
-- Processing status.
-- Refresh status.
-- Last successful processing.
-- Error information.
-- Ownership.
+Moved to Phase 7 (OB-1). Full text: `PHASE-07.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.06 — Document management
 
-Define:
-
-- Document metadata.
-- File reference.
-- File type.
-- File size.
-- Processing state.
-- Upload owner.
-- Storage reference.
-- Retention requirements.
+Moved to Phase 7 (OB-1). Full text: `PHASE-07.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.07 — Knowledge processing records
 
-Track:
-
-- Processing job.
-- Source.
-- Processing version.
-- Extraction status.
-- Chunking status.
-- Embedding status.
-- Failure reason.
-- Completion time.
+Moved to Phase 7 (OB-1). Full text: `PHASE-07.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.08 — Conversations
 
-Define:
-
-- Conversation.
-- Organisation.
-- Agent.
-- Customer or visitor identity.
-- Channel.
-- Status.
-- Assignment.
-- Created and updated timestamps.
+Moved to Phase 9 (OB-1). Full text: `PHASE-09.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.09 — Messages
 
-Define:
-
-- Conversation.
-- Sender type.
-- Message content.
-- Message metadata.
-- Delivery status.
-- Timestamp.
-- Related execution where appropriate.
+Moved to Phase 9 (OB-1). Full text: `PHASE-09.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.10 — Customer records
 
-Define the minimum customer identity needed for support.
-
-Avoid collecting unnecessary personal information.
+Moved to Phase 9 (OB-1). Full text: `PHASE-09.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.11 — Support tickets
 
-Define:
-
-- Ticket identifier.
-- Organisation.
-- Conversation.
-- Customer.
-- Status.
-- Priority.
-- Category.
-- Assignment.
-- Resolution.
-- Timestamps.
+Moved to Phase 9 (OB-1). Full text: `PHASE-09.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.12 — Escalations
 
-Define:
-
-- Escalation reason.
-- Conversation.
-- Ticket.
-- Assigned staff member.
-- Priority.
-- Status.
-- Escalation history.
+Moved to Phase 9 (OB-1). Full text: `PHASE-09.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.13 — Integrations
 
-Define:
-
-- Integration type.
-- Organisation.
-- Connection status.
-- Configuration reference.
-- Credential reference.
-- Last successful sync.
-- Error state.
-
-Credentials must be stored securely using the approved secrets strategy.
+Moved to Phase 8 (OB-1). Full text: `PHASE-08.md`, section "Tasks moved from Phase 4".
 
 ### Task 4.14 — Audit events
 
@@ -205,7 +119,9 @@ Review:
 
 ### Phase 4 acceptance criteria
 
-- All approved models are implemented.
+For the Phase 4 scope above:
+
+- All approved Phase 4 models are implemented.
 - Model tests pass.
 - Relationships match the ERD.
 - Tenant ownership is explicit.

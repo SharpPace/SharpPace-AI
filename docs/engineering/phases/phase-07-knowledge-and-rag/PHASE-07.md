@@ -106,3 +106,63 @@ Scheduled crawling is outside the initial MVP unless separately approved.
 - Retrieval tests pass.
 - Unsupported questions are handled safely.
 
+## Tasks moved from Phase 4
+
+Moved from Phase 4 by decision OB-1 (`docs/engineering/proposals/phase-04-consolidated-proposal.md` §1). Task numbers are unchanged for traceability. These tasks are not yet scheduled for implementation in this phase; the knowledge models are built here as part of Phase 7.
+
+### Task 4.04 — Knowledge base
+
+Define:
+
+- Knowledge base.
+- Organisation.
+- Name.
+- Description.
+- Status.
+- Ownership.
+- Timestamps.
+
+### Task 4.05 — Knowledge sources
+
+Define supported source types:
+
+- Website.
+- Document.
+- Manually entered content.
+
+Track:
+
+- Source identity.
+- Original location.
+- Processing status.
+- Refresh status.
+- Last successful processing.
+- Error information.
+- Ownership.
+
+### Task 4.06 — Document management
+
+Define:
+
+- Document metadata.
+- File reference.
+- File type.
+- File size.
+- Processing state.
+- Upload owner.
+- Storage reference.
+- Retention requirements.
+
+### Task 4.07 — Knowledge processing records
+
+Track:
+
+- Processing job.
+- Source.
+- Processing version.
+- Extraction status.
+- Chunking status.
+- Embedding status.
+- Failure reason.
+- Completion time.
+

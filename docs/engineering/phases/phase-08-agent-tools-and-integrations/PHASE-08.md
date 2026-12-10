@@ -88,3 +88,21 @@ The MVP agent must not autonomously:
 - Unsafe operations are blocked.
 - Tests pass.
 
+## Tasks moved from Phase 4
+
+Moved from Phase 4 by decision OB-1 (`docs/engineering/proposals/phase-04-consolidated-proposal.md` §1). Task numbers are unchanged for traceability.
+
+### Task 4.13 — Integrations
+
+Define:
+
+- Integration type.
+- Organisation.
+- Connection status.
+- Configuration reference.
+- Credential reference.
+- Last successful sync.
+- Error state.
+
+Credentials must be stored securely using the approved secrets strategy.
+

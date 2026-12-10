@@ -36,12 +36,14 @@ If sources conflict, stop and report the conflict. Do not pick one silently.
 
 The roadmap governs backend work. It differs from the Amos packs, which describe direct TDD in the IDE.
 
+**Proposal granularity.** By default, produce **one consolidated proposal per phase** covering every task in that phase, so the owner reviews the whole phase at once (this is how Phase 3 was run). Write every file in full, flat — no placeholders or ellipses — with each task keeping its own recommendation and test-mapping table. The per-task TDD and owner-incorporation cycle in steps 4–9 is still followed **one task at a time at incorporation** (RED → owner incorporates → GREEN → §9 bookkeeping, in task order); only the proposal and review step is batched. A single task may still get its own proposal when the owner asks or when a task is standalone/urgent. Confirm the granularity with the owner at the start of each phase.
+
 1. Identify the phase and task. Do not start a different task without permission.
 2. Inspect the repo, the PRD, and the relevant architecture docs. Do not assume unapproved code exists.
 3. Write a test plan: behaviour, files, cases, security and permission cases, expected failures.
 4. Write tests in the IDE. Tests are the only backend files I may create or edit directly.
 5. Run them and report: command, discovered, passed, failed, skipped, failure reasons.
-6. Before writing any proposal, complete the source check in section 8a. Then write the proposal as a Markdown file in `docs/engineering/proposals/task-<id>-proposal.md` and summarise it in the conversation. Include every file in full, with exact paths, dependencies, database impact, security impact, and a test-mapping table. Do not use placeholders or ellipses. List every source consulted and what it changed.
+6. Before writing any proposal, complete the source check in section 8a. Then write the proposal as a Markdown file — `docs/engineering/proposals/phase-<NN>-consolidated-proposal.md` for a phase proposal, or `task-<id>-proposal.md` for a single task — and summarise it in the conversation. Include every file in full, with exact paths, dependencies, database impact, security impact, and a test-mapping table. Do not use placeholders or ellipses. List every source consulted and what it changed.
 7. End with `AWAITING PROJECT-OWNER APPROVAL — DO NOT IMPLEMENT DIRECTLY IN IDE.` Then wait.
 8. After the owner incorporates the code, rerun tests and report actual results. If a test fails because of implementation, propose a corrected full file and wait.
 9. Never modify backend application code to make tests pass. Never delete valid tests. Never weaken security checks.
@@ -142,7 +144,7 @@ If an MCP is silent on a topic, write in the existing project style, mark the co
 - Never silently change an approved design.
 - Report test and build results exactly as they are. Do not mark work complete without evidence.
 - Commit or push only when asked. Branch from `main`. Never commit to `main` directly.
-- Task proposals go in their own file in `docs/engineering/proposals/` (for example `docs/engineering/proposals/task-1.04-proposal.md`) until approved. After approval, merge into the owning phase file (for Phase 1 scope, `docs/engineering/phases/phase-01-django-project-foundation/PHASE-01.md`, and Phase 1 approved records, `phase-01-spec.md` in the same folder; for Phase 0 foundation conventions, `phase-00-spec.md`).
+- Proposals go in their own file in `docs/engineering/proposals/` until approved — one consolidated file per phase by default (`phase-<NN>-consolidated-proposal.md`), or a single-task file (`task-1.04-proposal.md`) when the owner asks. After approval, merge into the owning phase file (for Phase 1 scope, `docs/engineering/phases/phase-01-django-project-foundation/PHASE-01.md`, and Phase 1 approved records, `phase-01-spec.md` in the same folder; for Phase 0 foundation conventions, `phase-00-spec.md`).
 - Keep `docs/` accurate when work changes them. Task status lives only in `docs/engineering/task-status.md`: update it in the same change that moves a task (roadmap section 14 states).
 - Do not add dependencies not listed in the approved stack without approval.
 
