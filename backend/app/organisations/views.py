@@ -82,7 +82,9 @@ class OrganisationMembershipViewSet(mixins.ListModelMixin, viewsets.GenericViewS
             .order_by("organisation__name")
         )
 
-    @extend_schema(request=OrganisationCreateSerializer, responses={201: OrganisationDetailSerializer})
+    @extend_schema(
+        request=OrganisationCreateSerializer, responses={201: OrganisationDetailSerializer}
+    )
     def create(self, request):
         """Create an organisation with the caller as its active owner (5.02)."""
         serializer = OrganisationCreateSerializer(data=request.data)
@@ -90,7 +92,9 @@ class OrganisationMembershipViewSet(mixins.ListModelMixin, viewsets.GenericViewS
         organisation, _membership = create_organisation(
             creator=request.user, **serializer.validated_data
         )
-        return Response(OrganisationDetailSerializer(organisation).data, status=status.HTTP_201_CREATED)
+        return Response(
+            OrganisationDetailSerializer(organisation).data, status=status.HTTP_201_CREATED
+        )
 
 
 class CurrentOrganisationView(APIView):
@@ -105,7 +109,9 @@ class CurrentOrganisationView(APIView):
     def get(self, request):
         return Response(OrganisationDetailSerializer(request.organisation).data)
 
-    @extend_schema(request=OrganisationUpdateSerializer, responses={200: OrganisationDetailSerializer})
+    @extend_schema(
+        request=OrganisationUpdateSerializer, responses={200: OrganisationDetailSerializer}
+    )
     def patch(self, request):
         serializer = OrganisationUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)

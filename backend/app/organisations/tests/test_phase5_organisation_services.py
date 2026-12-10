@@ -21,7 +21,9 @@ def test_create_organisation_maps_a_database_race_on_the_slug_to_a_conflict():
     creator = make_user("founder@example.com")
 
     with mock.patch.object(
-        apps.get_model("organisations", "Organisation").objects, "create", side_effect=IntegrityError
+        apps.get_model("organisations", "Organisation").objects,
+        "create",
+        side_effect=IntegrityError,
     ):
         with pytest.raises(DomainConflictError) as excinfo:
             create_organisation(name="Race", slug="race-co", creator=creator)

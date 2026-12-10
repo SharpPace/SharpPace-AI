@@ -64,7 +64,9 @@ class AgentViewSet(viewsets.GenericViewSet):
         )
 
     def _get_agent(self, public_id):
-        agent = get_tenant_object_or_404(self.get_queryset(), self.request.organisation, public_id=public_id)
+        agent = get_tenant_object_or_404(
+            self.get_queryset(), self.request.organisation, public_id=public_id
+        )
         self.check_object_permissions(self.request, agent)
         return agent
 
@@ -139,7 +141,9 @@ class AgentVersionListCreateView(GenericAPIView):
 
     def get(self, request, public_id):
         agent = _tenant_agent(request, public_id)
-        page = self.paginate_queryset(AgentVersion.objects.filter(agent=agent).order_by("-version_number"))
+        page = self.paginate_queryset(
+            AgentVersion.objects.filter(agent=agent).order_by("-version_number")
+        )
         return self.get_paginated_response(AgentVersionSerializer(page, many=True).data)
 
     def post(self, request, public_id):

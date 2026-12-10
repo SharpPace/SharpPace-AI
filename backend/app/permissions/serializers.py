@@ -17,7 +17,9 @@ class RoleSerializer(serializers.Serializer):
 class RoleCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100)
     role_key = serializers.RegexField(ROLE_KEY_PATTERN, max_length=64)
-    description = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    description = serializers.CharField(
+        max_length=255, required=False, allow_blank=True, default=""
+    )
 
 
 class RoleUpdateSerializer(serializers.Serializer):

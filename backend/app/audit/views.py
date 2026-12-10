@@ -42,10 +42,7 @@ class DomainAuditEventListView(generics.ListAPIView):
                 membership=self.request.membership, permission_key=permission_key
             )
         ]
-        return (
-            DomainAuditEvent.objects.filter(
-                organisation_id=self.request.organisation.id,
-                entity_type__in=visible_entities,
-            )
-            .order_by("-occurred_at")
-        )
+        return DomainAuditEvent.objects.filter(
+            organisation_id=self.request.organisation.id,
+            entity_type__in=visible_entities,
+        ).order_by("-occurred_at")

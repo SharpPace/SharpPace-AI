@@ -64,7 +64,9 @@ def test_create_agent_returns_201_in_draft_status():
     owner = make_owner(org, "owner@example.com")
 
     response = acting_as(signed_in_client(owner.user), org).post(
-        AGENTS_URL, {"name": "Order Helper", "description": "Answers order questions."}, format="json"
+        AGENTS_URL,
+        {"name": "Order Helper", "description": "Answers order questions."},
+        format="json",
     )
 
     assert response.status_code == 201
@@ -337,11 +339,15 @@ def test_publish_requires_agents_publish():
     editor = make_member(org, "editor@example.com")
     grant_permission(org, editor, "agents.configure")
     agent = _make_agent(org)
-    version_id = acting_as(signed_in_client(owner.user), org).post(
-        agent_url(agent.public_id, "versions/"),
-        {"configuration": VALID_CONFIGURATION},
-        format="json",
-    ).json()["version_id"]
+    version_id = (
+        acting_as(signed_in_client(owner.user), org)
+        .post(
+            agent_url(agent.public_id, "versions/"),
+            {"configuration": VALID_CONFIGURATION},
+            format="json",
+        )
+        .json()["version_id"]
+    )
 
     response = acting_as(signed_in_client(editor.user), org).post(
         agent_url(agent.public_id, f"versions/{version_id}/publish/")
@@ -359,11 +365,15 @@ def test_publish_a_version_of_another_agent_is_404():
     grant_permission(org, owner, "agents.publish")
     agent = _make_agent(org, name="First")
     other_agent = _make_agent(org, name="Second")
-    version_id = acting_as(signed_in_client(owner.user), org).post(
-        agent_url(other_agent.public_id, "versions/"),
-        {"configuration": VALID_CONFIGURATION},
-        format="json",
-    ).json()["version_id"]
+    version_id = (
+        acting_as(signed_in_client(owner.user), org)
+        .post(
+            agent_url(other_agent.public_id, "versions/"),
+            {"configuration": VALID_CONFIGURATION},
+            format="json",
+        )
+        .json()["version_id"]
+    )
 
     response = acting_as(signed_in_client(owner.user), org).post(
         agent_url(agent.public_id, f"versions/{version_id}/publish/")
@@ -401,7 +411,9 @@ def test_pause_a_draft_agent_is_an_invalid_transition_400():
     grant_permission(org, owner, "agents.pause")
     agent = _make_agent(org)
 
-    response = acting_as(signed_in_client(owner.user), org).post(agent_url(agent.public_id, "pause/"))
+    response = acting_as(signed_in_client(owner.user), org).post(
+        agent_url(agent.public_id, "pause/")
+    )
 
     assert response.status_code == 400
     assert response.json()["code"] == "validation_error"
@@ -414,7 +426,9 @@ def test_pause_requires_agents_pause():
     grant_permission(org, viewer, "agents.view")
     agent = _make_agent(org, status="published")
 
-    response = acting_as(signed_in_client(viewer.user), org).post(agent_url(agent.public_id, "pause/"))
+    response = acting_as(signed_in_client(viewer.user), org).post(
+        agent_url(agent.public_id, "pause/")
+    )
 
     assert response.status_code == 403
 

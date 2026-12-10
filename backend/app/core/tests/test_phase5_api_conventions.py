@@ -38,7 +38,11 @@ PHASE5_ROUTES = [
 
 # core/tests -> core -> app -> backend -> repo root
 CONVENTIONS_DOC = (
-    Path(__file__).resolve().parents[4] / "docs" / "engineering" / "architecture" / "api-conventions.md"
+    Path(__file__).resolve().parents[4]
+    / "docs"
+    / "engineering"
+    / "architecture"
+    / "api-conventions.md"
 )
 
 

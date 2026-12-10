@@ -115,9 +115,7 @@ def test_replace_role_permissions_with_an_empty_list_clears_the_grants():
     org = make_org()
     owner = make_owner(org, "owner@example.com")
     role = _role(org)
-    replace_role_permissions(
-        role=role, permission_keys=["members.view"], actor_membership=owner
-    )
+    replace_role_permissions(role=role, permission_keys=["members.view"], actor_membership=owner)
 
     replace_role_permissions(role=role, permission_keys=[], actor_membership=owner)
 
@@ -135,9 +133,7 @@ def test_replace_role_permissions_invalidates_the_cached_authorization_of_assign
     )
     before = assignee.authorization_version
 
-    replace_role_permissions(
-        role=role, permission_keys=["members.view"], actor_membership=owner
-    )
+    replace_role_permissions(role=role, permission_keys=["members.view"], actor_membership=owner)
 
     assignee.refresh_from_db()
     assert assignee.authorization_version == before + 1

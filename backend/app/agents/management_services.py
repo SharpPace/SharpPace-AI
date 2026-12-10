@@ -14,7 +14,15 @@ NAME_IN_USE_MESSAGE = "An agent with that name already exists."
 
 
 @transaction.atomic
-def create_agent(*, organisation, name, actor, actor_membership, description="", agent_type=Agent.AgentType.SUPPORT):
+def create_agent(
+    *,
+    organisation,
+    name,
+    actor,
+    actor_membership,
+    description="",
+    agent_type=Agent.AgentType.SUPPORT,
+):
     """Create a draft agent. Name is unique per tenant."""
     if Agent.objects.filter(organisation=organisation, name=name).exists():
         raise DomainConflictError(NAME_IN_USE_MESSAGE)
@@ -41,7 +49,11 @@ def update_agent(agent, *, actor, actor_membership, name=None, description=None)
     if agent.status == Agent.Status.ARCHIVED:
         raise DomainValidationError("An archived agent cannot be changed.")
     if name is not None:
-        if Agent.objects.filter(organisation_id=agent.organisation_id, name=name).exclude(pk=agent.pk).exists():
+        if (
+            Agent.objects.filter(organisation_id=agent.organisation_id, name=name)
+            .exclude(pk=agent.pk)
+            .exists()
+        ):
             raise DomainConflictError(NAME_IN_USE_MESSAGE)
         agent.name = name
     if description is not None:

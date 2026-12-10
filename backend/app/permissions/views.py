@@ -46,7 +46,9 @@ class RoleViewSet(viewsets.GenericViewSet):
         return [IsAuthenticated(), permission()] if permission else [IsAuthenticated()]
 
     def get_queryset(self):
-        roles = TenantRole.objects.filter(organisation=self.request.organisation).order_by("role_key")
+        roles = TenantRole.objects.filter(organisation=self.request.organisation).order_by(
+            "role_key"
+        )
         return authorization.filter_queryset_by_scope(
             membership=self.request.membership,
             permission_key=ACTION_KEYS.get(self.action, "roles.view"),
@@ -54,7 +56,9 @@ class RoleViewSet(viewsets.GenericViewSet):
         )
 
     def _get_role(self, public_id):
-        role = get_tenant_object_or_404(self.get_queryset(), self.request.organisation, public_id=public_id)
+        role = get_tenant_object_or_404(
+            self.get_queryset(), self.request.organisation, public_id=public_id
+        )
         self.check_object_permissions(self.request, role)
         return role
 
@@ -76,7 +80,9 @@ class RoleViewSet(viewsets.GenericViewSet):
         role = self._get_role(public_id)
         serializer = RoleUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        role = update_custom_role(role=role, actor_membership=request.membership, **serializer.validated_data)
+        role = update_custom_role(
+            role=role, actor_membership=request.membership, **serializer.validated_data
+        )
         return Response(RoleSerializer(role).data)
 
     @action(detail=True, methods=["put"], url_path="permissions", url_name="permissions")

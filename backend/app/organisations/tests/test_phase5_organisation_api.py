@@ -71,9 +71,11 @@ def test_create_organisation_makes_the_caller_an_active_owner():
         organisation=organisation, user=user
     )
     assert membership.status == "active"
-    assert apps.get_model("organisations", "OrganisationOwnership").objects.filter(
-        organisation=organisation, membership=membership, status="active"
-    ).exists()
+    assert (
+        apps.get_model("organisations", "OrganisationOwnership")
+        .objects.filter(organisation=organisation, membership=membership, status="active")
+        .exists()
+    )
 
 
 @pytest.mark.django_db
@@ -86,9 +88,9 @@ def test_create_organisation_instantiates_the_system_roles():
 
     organisation = _organisation(response.json()["organisation_id"])
     keys = set(
-        apps.get_model("permissions", "TenantRole").objects.filter(
-            organisation=organisation, is_system=True
-        ).values_list("role_key", flat=True)
+        apps.get_model("permissions", "TenantRole")
+        .objects.filter(organisation=organisation, is_system=True)
+        .values_list("role_key", flat=True)
     )
     assert {"owner", "administrator", "manager", "support_agent", "analyst"} <= keys
 

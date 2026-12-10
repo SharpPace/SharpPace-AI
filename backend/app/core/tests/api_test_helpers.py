@@ -76,7 +76,9 @@ def make_owner(organisation, email):
     grant_model = apps.get_model("permissions", "RolePermissionGrant")
     grant_model.objects.bulk_create(
         [
-            grant_model(organisation=organisation, role=role, permission=permission, data_scope="tenant")
+            grant_model(
+                organisation=organisation, role=role, permission=permission, data_scope="tenant"
+            )
             for permission in apps.get_model("permissions", "PermissionDefinition").objects.all()
         ]
     )

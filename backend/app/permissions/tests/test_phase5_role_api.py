@@ -255,9 +255,9 @@ def test_set_permissions_refuses_a_non_delegable_key_with_403():
     )
 
     assert response.status_code == 403
-    assert not apps.get_model("permissions", "RolePermissionGrant").objects.filter(
-        role=role
-    ).exists()
+    assert (
+        not apps.get_model("permissions", "RolePermissionGrant").objects.filter(role=role).exists()
+    )
 
 
 @pytest.mark.django_db
@@ -374,6 +374,8 @@ def test_revoke_role_removes_the_assignment_and_returns_204():
     response = client.post(member_url(target.public_id, f"roles/{role.public_id}/revoke/"))
 
     assert response.status_code == 204
-    assert not apps.get_model("permissions", "MembershipRole").objects.filter(
-        membership=target, role=role, status="active"
-    ).exists()
+    assert (
+        not apps.get_model("permissions", "MembershipRole")
+        .objects.filter(membership=target, role=role, status="active")
+        .exists()
+    )

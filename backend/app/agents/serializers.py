@@ -17,7 +17,9 @@ class AgentSerializer(serializers.Serializer):
 class AgentCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255)
     description = serializers.CharField(required=False, allow_blank=True, default="")
-    agent_type = serializers.ChoiceField(choices=Agent.AgentType.choices, default=Agent.AgentType.SUPPORT)
+    agent_type = serializers.ChoiceField(
+        choices=Agent.AgentType.choices, default=Agent.AgentType.SUPPORT
+    )
 
 
 class AgentUpdateSerializer(serializers.Serializer):
