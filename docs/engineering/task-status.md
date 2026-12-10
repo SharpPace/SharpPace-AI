@@ -18,7 +18,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 3 | Multi-tenancy and RBAC | Completed (3.01–3.14; 3.04–3.14 approved by project owner 2026-12-08, code in commit 356a702, backend suite 938 passed, coverage 100%) |
 | 4 | Core business domain | In progress (consolidated proposal approved 2026-12-09; 4.01–4.03 completed; 4.14, 4.15 approved for incorporation; 4.04–4.13 deferred to mapped phases per OB-1) |
 | 5 | Core REST API | Completed for the approved scope (5.01–5.05, 5.11, 5.12; 5.06–5.10 moved to Phases 7–9 per P5-S1). 123 Phase 5 tests passed; full suite 1227 passed, 1 xfailed; coverage gate 100%. Record: phases/phase-05-core-rest-api/phase-05-spec.md |
-| 6 | AI service foundation | Planned |
+| 6 | AI service foundation | Completed with open items (6.01–6.08 GREEN; 158 AI tests passed, 100% coverage, ruff/format/mypy clean. Open: D-5 Bedrock model ID and region not confirmed, no live model call; no `ai` service in docker-compose.yml; nonce store is per-process (Redis needed for multi-worker, D-3); requested-capability check (D-6) not implemented; AmosProduction and AmosFastapi packs not re-checked at close-out; nothing pushed. Record: phases/phase-06-ai-service-foundation/PHASE-06.md, proposal: proposals/phase-06-consolidated-proposal.md) |
 | 7 | Knowledge and RAG | Planned |
 | 8 | Agent tools and integrations | Planned |
 | 9 | Conversation and human support | Planned |
@@ -127,14 +127,14 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
-| 6.01 | FastAPI project structure | Planned | — |  |
-| 6.02 | Internal service authentication | Planned | — |  |
-| 6.03 | Execution context | Planned | — |  |
-| 6.04 | LLM provider abstraction | Planned | — |  |
-| 6.05 | LangGraph foundation | Planned | — |  |
-| 6.06 | Agent execution lifecycle | Planned | — |  |
-| 6.07 | Execution history | Planned | — |  |
-| 6.08 | AI service tests | Planned | — |  |
+| 6.01 | FastAPI project structure | GREEN (9 passed: health + config) | — | ai/tests (health, config). Needed pyproject filterwarnings ignore for upstream opentelemetry._logs deprecation (owner-approved) |
+| 6.02 | Internal service authentication | GREEN (34 passed: unit + route auth cases) | — | HMAC over method.path.timestamp.nonce.sha256(body); tests/unit/test_internal_auth.py + route auth cases. Fix: signature compared as bytes (non-ASCII no longer 500) |
+| 6.03 | Execution context | GREEN (51 passed: unit + route) | — | Strict Pydantic ExecutionContext (extra=forbid, strict scalars, agents.execute gate → 403); tests/unit/test_execution_context.py + route cases. Requested-capability check not implemented (no field in request) |
+| 6.04 | LLM provider abstraction | GREEN (28 passed) | — | LLMProvider Protocol + BedrockProvider (boto3 converse, mocked); tests/unit/test_llm_provider.py. Adds ProviderUnavailable (D-8), total_max_attempts retry config (D-10), ResourceNotFound → invalid request (D-8); missing-usage → zero tokens pinned (D-9) |
+| 6.05 | LangGraph foundation | GREEN (15 passed) | — | StateGraph prepare→generate→validate→decide_escalation, bounded loop + recursion backstop; tests/unit/test_graph.py. Amos LangGraph pack checked (stop on every loop, no import-time side effects) |
+| 6.06 | Agent execution lifecycle | GREEN (30 passed: route suite) | — | execute_agent orchestration; tests/integration/test_execute_route.py. Recursion limit → failed escalation (200); fallback customer message; opaque 500; D-1 (failures return 200 + escalate) confirmed |
+| 6.07 | Execution history | GREEN (43 passed: unit + route) | — | ExecutionRecord (no secrets/content, extra=forbid, ge=0 counts/duration, status Literal) + structured log (one event, signed correlation id, no content); tests/unit/test_execution_history.py + route log cases. D-11 applied |
+| 6.08 | AI service tests | GREEN: 158 passed, 100% coverage. Nonce store fails closed at capacity (D-12a applied); mypy clean; ruff clean | — | Whole AI suite: config 7, execution_context 30, history 10, graph 15, internal_auth 17, llm_provider 28, llm_dependencies 4, agent_service 6, execute route 35, health 3, app_errors 3 |
 
 ### Phase 7 — Knowledge and RAG
 
