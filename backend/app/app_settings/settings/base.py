@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "audit",
     "organisations",
     "permissions",
+    "agents",
 ]
 
 MIDDLEWARE = [
@@ -138,6 +139,7 @@ REST_FRAMEWORK = {
         "password_reset_confirm": "5/min",  # Task 2.05 (P3); per IP, per process
         "email_verify": "5/min",  # Task 2.06 (V6); per IP, per process
         "email_verification_resend": "3/min",  # Task 2.06 (V5); per user
+        "tenant_write": "60/min",  # Task 5.12 (O-5); per user per tenant
     },
 }
 

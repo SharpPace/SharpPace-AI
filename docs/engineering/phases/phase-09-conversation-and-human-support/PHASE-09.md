@@ -71,3 +71,101 @@ Test:
 - Human staff can take over.
 - Conversation permissions are enforced.
 
+## Tasks moved from Phase 4
+
+Moved from Phase 4 by decision OB-1 (`docs/engineering/proposals/phase-04-consolidated-proposal.md` §1). Task numbers are unchanged for traceability.
+
+### Task 4.08 — Conversations
+
+Define:
+
+- Conversation.
+- Organisation.
+- Agent.
+- Customer or visitor identity.
+- Channel.
+- Status.
+- Assignment.
+- Created and updated timestamps.
+
+### Task 4.09 — Messages
+
+Define:
+
+- Conversation.
+- Sender type.
+- Message content.
+- Message metadata.
+- Delivery status.
+- Timestamp.
+- Related execution where appropriate.
+
+### Task 4.10 — Customer records
+
+Define the minimum customer identity needed for support.
+
+Avoid collecting unnecessary personal information.
+
+### Task 4.11 — Support tickets
+
+Define:
+
+- Ticket identifier.
+- Organisation.
+- Conversation.
+- Customer.
+- Status.
+- Priority.
+- Category.
+- Assignment.
+- Resolution.
+- Timestamps.
+
+### Task 4.12 — Escalations
+
+Define:
+
+- Escalation reason.
+- Conversation.
+- Ticket.
+- Assigned staff member.
+- Priority.
+- Status.
+- Escalation history.
+
+## Tasks moved from Phase 5
+
+Moved from Phase 5 by decision P5-S1 (`docs/engineering/proposals/phase-05-consolidated-proposal.md` §1, P5-S1). Task numbers are unchanged for traceability.
+
+### Task 5.07 — Conversation APIs
+
+Implement:
+
+- Start conversation.
+- Retrieve conversation.
+- List conversations.
+- Retrieve messages.
+- Send message.
+- Update conversation status.
+- Assign conversation.
+
+### Task 5.08 — Support APIs
+
+Implement:
+
+- Create support ticket.
+- Retrieve ticket.
+- Assign ticket.
+- Update priority.
+- Update status.
+- Record resolution.
+
+### Task 5.09 — Escalation APIs
+
+Implement:
+
+- Create escalation.
+- Assign escalation.
+- Retrieve escalation.
+- Update escalation status.
+- Resolve escalation.

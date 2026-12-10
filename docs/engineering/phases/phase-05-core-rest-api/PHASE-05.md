@@ -1,6 +1,8 @@
 
 # PHASE 5 — CORE REST API
 
+**Status:** Completed 2026-12-10 for Tasks 5.01 to 5.05, 5.11 and 5.12. Tasks 5.06 to 5.10 moved to Phases 7, 8 and 9 (P5-S1). Record: `phase-05-spec.md` in this folder. Proposal: `docs/engineering/proposals/phase-05-consolidated-proposal.md`.
+
 **Objective:** Expose the core business capabilities through secure, validated DRF APIs.
 
 ### Task 5.01 — API conventions
@@ -65,59 +67,23 @@ Implement:
 
 ### Task 5.06 — Knowledge APIs
 
-Implement:
-
-- Create knowledge base.
-- Retrieve knowledge base.
-- Add source.
-- Upload document.
-- List sources.
-- Refresh source.
-- Retrieve processing status.
-- Remove source.
+Moved to Phase 7 (P5-S1). Full text: `phase-07-knowledge-and-rag/PHASE-07.md`, section "Tasks moved from Phase 5".
 
 ### Task 5.07 — Conversation APIs
 
-Implement:
-
-- Start conversation.
-- Retrieve conversation.
-- List conversations.
-- Retrieve messages.
-- Send message.
-- Update conversation status.
-- Assign conversation.
+Moved to Phase 9 (P5-S1). Full text: `phase-09-conversation-and-human-support/PHASE-09.md`, section "Tasks moved from Phase 5".
 
 ### Task 5.08 — Support APIs
 
-Implement:
-
-- Create support ticket.
-- Retrieve ticket.
-- Assign ticket.
-- Update priority.
-- Update status.
-- Record resolution.
+Moved to Phase 9 (P5-S1). Full text: `phase-09-conversation-and-human-support/PHASE-09.md`, section "Tasks moved from Phase 5".
 
 ### Task 5.09 — Escalation APIs
 
-Implement:
-
-- Create escalation.
-- Assign escalation.
-- Retrieve escalation.
-- Update escalation status.
-- Resolve escalation.
+Moved to Phase 9 (P5-S1). Full text: `phase-09-conversation-and-human-support/PHASE-09.md`, section "Tasks moved from Phase 5".
 
 ### Task 5.10 — Integration APIs
 
-Implement:
-
-- List available integrations.
-- Connect integration.
-- Validate connection.
-- Disconnect integration.
-- Retrieve connection status.
+Moved to Phase 8 (P5-S1). Full text: `phase-08-agent-tools-and-integrations/PHASE-08.md`, section "Tasks moved from Phase 5".
 
 ### Task 5.11 — Audit APIs
 

@@ -15,9 +15,9 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 0 | Development foundation | Completed |
 | 1 | Django project foundation | Completed (closed 2026-12-06) |
 | 2 | Identity and authentication | In progress (2.02 to 2.09 completed; 2.01 to be confirmed) |
-| 3 | Multi-tenancy and RBAC | In progress (3.01, 3.02, 3.03 completed; 3.04–3.14 awaiting project-owner approval in the consolidated Phase 3 proposal) |
-| 4 | Core business domain | Planned |
-| 5 | Core REST API | Planned |
+| 3 | Multi-tenancy and RBAC | Completed (3.01–3.14; 3.04–3.14 approved by project owner 2026-12-08, code in commit 356a702, backend suite 938 passed, coverage 100%) |
+| 4 | Core business domain | In progress (consolidated proposal approved 2026-12-09; 4.01–4.03 completed; 4.14, 4.15 approved for incorporation; 4.04–4.13 deferred to mapped phases per OB-1) |
+| 5 | Core REST API | Completed for the approved scope (5.01–5.05, 5.11, 5.12; 5.06–5.10 moved to Phases 7–9 per P5-S1). 123 Phase 5 tests passed; full suite 1227 passed, 1 xfailed; coverage gate 100%. Record: phases/phase-05-core-rest-api/phase-05-spec.md |
 | 6 | AI service foundation | Planned |
 | 7 | Knowledge and RAG | Planned |
 | 8 | Agent tools and integrations | Planned |
@@ -75,54 +75,53 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 3.01 | Organisation model | Completed | — | Decisions D1–D8 approved as recommended 2026-12-08; code incorporated. Approved record in phases/phase-03-multi-tenancy-and-rbac/phase-03-spec.md (proposal removed after completion). App `organisations`, model `Organisation`; `created_by` provenance only, ownership deferred to 3.02/3.12; no plan/subscription in MVP. Amendment 1: `Status.values` in `Meta` raised `NameError`, fixed with a literal status list. Foundation-test carve-out for `organisations` in test_app_structure.py and test_project_bootstrap.py. Tests organisations/tests/test_organisation_model.py (19). Full suite: 491 passed, coverage 100%. Ruff check and format pass. Migration organisations/0001_initial | Proposal `docs/engineering/proposals/task-3.01-proposal.md` (model `Organisation` in app `organisations`; `created_by` provenance only, ownership deferred to 3.02/3.12; no plan/subscription in MVP). Tests `organisations/tests/test_organisation_model.py` (11), RED at collection: `ModuleNotFoundError: No module named 'organisations.models'`. Source check: AmosDrf + Context7 (Django 5.2) recorded in the proposal. Green pass pending owner confirmation of incorporation |
 | 3.02 | Organisation membership | Completed | — | Proposal `docs/engineering/proposals/task-3.02-proposal.md` (model `OrganisationMembership` in app `organisations`; decisions M1–M11). Durable one-row-per-(organisation, user); `status` active/suspended/revoked/expired; `joined_at`, `authorization_version`; organisation FK CASCADE, user FK PROTECT. Role assignment deferred to 3.06, invitations to 3.03, revocation/ownership services to 3.11/3.12. Tests `organisations/tests/test_organisation_membership.py` (23). Incorporated by owner; formatting fix in `0002_organisationmembership.py` applied by owner. Full suite 514 passed, coverage 100%; ruff check and format --check pass. Approved record in phases/phase-03-multi-tenancy-and-rbac/phase-03-spec.md (proposal removed after completion). Source check: AmosDrf (model-patterns, rbac-org-scoping, test-matrix, never) + Context7 (Django 5.2 constraints) recorded in the proposal |
 | 3.03 | Organisation invitations | Completed | — | Approved record in phases/phase-03-multi-tenancy-and-rbac/phase-03-spec.md (proposal removed after completion). `OrganisationInvitation` (I1–I12): SHA-256 token digest only, single-use, expiring; services `create_invitation`, `accept_invitation`, `revoke_invitation`, `expire_stale_invitations` (no permission gate until 3.11). Migration `organisations/0003_organisationinvitation`. Tests `organisations/tests/test_organisation_invitation_model.py` (24) and `test_organisation_invitation_services.py` (27). One test corrected: `EmailField` asserted via `isinstance` (Django reports `CharField` internally). Full suite 565 passed, coverage 100%. Ruff check and format pass. |
-| 3.04 | Permission catalogue | Awaiting project-owner approval | — | Consolidated proposal `docs/engineering/proposals/phase_3_consolidated_proposal_revised.md` §3.04. Creates the `permissions` app + `PermissionDefinition` + seed migration. |
-| 3.05 | Roles | Awaiting project-owner approval | — | Consolidated proposal §3.05. `TenantRole`, `RolePermissionGrant`, system role templates, `instantiate_system_roles`. |
-| 3.06 | Role assignments | Awaiting project-owner approval | — | Consolidated proposal §3.06. `MembershipRole`, `TenantGroup`/`GroupMembership`/`GroupRole`, `effective_grants`, `assign_role`/`revoke_role`, `AuthorizationAuditEvent` (audit app) + `core.audit` bridge. |
-| 3.07 | Permission scopes | Awaiting project-owner approval | — | Consolidated proposal §3.07. `Scope` enum + `scopes_for`/`apply_scope`; `team` scope deferred to a team-owned resource. |
-| 3.08 | Platform administration | Awaiting project-owner approval | — | Consolidated proposal §3.08. `permissions/platform.py`; platform admin never implies tenant access. |
-| 3.09 | Tenant-aware querysets and managers | Awaiting project-owner approval | — | Consolidated proposal §3.09. `core/tenancy.py` (`TenantQuerySet`/`TenantManager`/`TenantOwnedModel`, `get_tenant_object_or_404`). |
-| 3.10 | Tenant resolution | Awaiting project-owner approval | — | Consolidated proposal §3.10. `organisations.middleware.TenantResolutionMiddleware`; `X-Organisation-ID` header + session fallback, validated. |
-| 3.11 | Permission enforcement | Awaiting project-owner approval | — | Consolidated proposal §3.11. Authorization engine (`permissions.services`) + `core.authorization` facade + `core.permissions` DRF classes. |
-| 3.12 | Owner protection | Awaiting project-owner approval | — | Consolidated proposal §3.12. `OrganisationOwnership` + transactional last-owner/transfer/offboarding services. |
-| 3.13 | Tenant isolation tests | Awaiting project-owner approval | — | Consolidated proposal §3.13. Tests-only: cross-tenant/forged/suspended/revoked/scope/last-owner matrix. |
-| 3.14 | Tenant-aware authentication APIs | Awaiting project-owner approval | — | Consolidated proposal §3.14. Organisation select/list, capabilities, members, invitations create/accept/revoke under `/api/v1/organisations/`. |
+| 3.04 | Permission catalogue | Completed | — | Consolidated proposal `docs/engineering/proposals/phase_3_consolidated_proposal_revised.md` §3.04. Creates the `permissions` app + `PermissionDefinition` + seed migration. |
+| 3.05 | Roles | Completed | — | Consolidated proposal §3.05. `TenantRole`, `RolePermissionGrant`, system role templates, `instantiate_system_roles`. |
+| 3.06 | Role assignments | Completed | — | Consolidated proposal §3.06. `MembershipRole`, `TenantGroup`/`GroupMembership`/`GroupRole`, `effective_grants`, `assign_role`/`revoke_role`, `AuthorizationAuditEvent` (audit app) + `core.audit` bridge. |
+| 3.07 | Permission scopes | Completed | — | Consolidated proposal §3.07. `Scope` enum + `scopes_for`/`apply_scope`; `team` scope deferred to a team-owned resource. |
+| 3.08 | Platform administration | Completed | — | Consolidated proposal §3.08. `permissions/platform.py`; platform admin never implies tenant access. |
+| 3.09 | Tenant-aware querysets and managers | Completed | — | Consolidated proposal §3.09. `core/tenancy.py` (`TenantQuerySet`/`TenantManager`/`TenantOwnedModel`, `get_tenant_object_or_404`). |
+| 3.10 | Tenant resolution | Completed | — | Consolidated proposal §3.10. `organisations.middleware.TenantResolutionMiddleware`; `X-Organisation-ID` header + session fallback, validated. |
+| 3.11 | Permission enforcement | Completed | — | Consolidated proposal §3.11. Authorization engine (`permissions.services`) + `core.authorization` facade + `core.permissions` DRF classes. |
+| 3.12 | Owner protection | Completed | — | Consolidated proposal §3.12. `OrganisationOwnership` + transactional last-owner/transfer/offboarding services. |
+| 3.13 | Tenant isolation tests | Completed | — | Consolidated proposal §3.13. Tests-only: cross-tenant/forged/suspended/revoked/scope/last-owner matrix. |
+| 3.14 | Tenant-aware authentication APIs | Completed | — | Consolidated proposal §3.14. Organisation select/list, capabilities, members, invitations create/accept/revoke under `/api/v1/organisations/`. |
 
 ### Phase 4 — Core business domain
 
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
-| 4.01 | Agent model | Planned | — |  |
-| 4.02 | Agent configuration | Planned | — |  |
-| 4.03 | Agent publishing and lifecycle | Planned | — |  |
-| 4.04 | Knowledge base | Planned | — |  |
-| 4.05 | Knowledge sources | Planned | — |  |
-| 4.06 | Document management | Planned | — |  |
-| 4.07 | Knowledge processing records | Planned | — |  |
-| 4.08 | Conversations | Planned | — |  |
-| 4.09 | Messages | Planned | — |  |
-| 4.10 | Customer records | Planned | — |  |
-| 4.11 | Support tickets | Planned | — |  |
-| 4.12 | Escalations | Planned | — |  |
-| 4.13 | Integrations | Planned | — |  |
-| 4.14 | Audit events | Planned | — |  |
-| 4.15 | Model relationship verification | Planned | — |  |
-
+| 4.01 | Agent model | Completed | — | Consolidated proposal `docs/engineering/proposals/phase-04-consolidated-proposal.md` §4. `Agent` (app `agents`, inherits `core.tenancy.TenantOwnedModel`). Tests `agents/tests/test_agent_model.py` (26). OD-1 applied (`UniqueConstraint(organisation, name)`). Migration `agents/migrations/0001_initial.py`. |
+| 4.02 | Agent configuration | Completed | — | Consolidated proposal §4 (`AgentVersion`, immutable published versions, draft guard) and §7 (`validate_agent_configuration`). Migration `agents/migrations/0002_agentversion.py` (composite tenant FK, RunSQL). Tests `agents/tests/test_agent_version_model.py`, `test_agent_configuration_validation.py`. One strict xfail remains until the PostgreSQL immutability trigger lands (proposal §14.1). |
+| 4.03 | Agent publishing and lifecycle | Completed | — | Consolidated proposal §6 (`agents/services.py` lifecycle state machine: draft, publish, activate, rollback, pause, resume, archive; row locks; one audit event per transition). Tests `agents/tests/test_agent_lifecycle_service.py` (39 passed). The `Agent.active_version` composite FK is migration `0003_agent_active_version.py` (created; verified by 4.15). |
+| 4.04 | Knowledge base | Planned | — | Deferred to Phase 7 (`knowledge` app) per OB-1. |
+| 4.05 | Knowledge sources | Planned | — | Deferred to Phase 7 per OB-1. |
+| 4.06 | Document management | Planned | — | Deferred to Phase 7 per OB-1. |
+| 4.07 | Knowledge processing records | Planned | — | Deferred to Phase 7 per OB-1. |
+| 4.08 | Conversations | Planned | — | Deferred to Phase 9 (`conversations` app) per OB-1. |
+| 4.09 | Messages | Planned | — | Deferred to Phase 9 per OB-1. |
+| 4.10 | Customer records | Planned | — | Deferred to Phase 9 per OB-1. |
+| 4.11 | Support tickets | Planned | — | Deferred to Phase 9 (`support` app) per OB-1. |
+| 4.12 | Escalations | Planned | — | Deferred to Phase 9 (`support` app) per OB-1. |
+| 4.13 | Integrations | Planned | — | Deferred to Phase 8 (`integrations` app) per OB-1. |
+| 4.14 | Audit events | Completed | — | Consolidated proposal §4/§8: `DomainAuditEvent` in existing `audit` app (immutable snapshots, append-only), `record_domain_event` writer with 8 KB payload check, and `core.audit` bridge. Migration `audit/migrations/0003_domainauditevent.py`. Tests `audit/tests/test_domain_audit_event.py` (19 passed). |
+| 4.15 | Model relationship verification | In progress (tests GREEN: 16 passed) | — | Consolidated proposal §5/§12: `core/tests/test_phase4_model_relationships.py`. Migration `agents/migrations/0003_agent_active_version.py` (composite FK for `active_version`, proposal §10.1) created on owner request. Pending: the written review appended to `phase-04-spec.md`. |
 ### Phase 5 — Core REST API
 
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
-| 5.01 | API conventions | Planned | — |  |
-| 5.02 | Organisation APIs | Planned | — |  |
-| 5.03 | Membership APIs | Planned | — |  |
-| 5.04 | Role APIs | Planned | — |  |
-| 5.05 | Agent APIs | Planned | — |  |
-| 5.06 | Knowledge APIs | Planned | — |  |
-| 5.07 | Conversation APIs | Planned | — |  |
-| 5.08 | Support APIs | Planned | — |  |
-| 5.09 | Escalation APIs | Planned | — |  |
-| 5.10 | Integration APIs | Planned | — |  |
-| 5.11 | Audit APIs | Planned | — |  |
-| 5.12 | API security tests | Planned | — |  |
+| 5.01 | API conventions | Completed | — | api-conventions.md; test_phase5_api_conventions.py. Response shape kept (P5-E1). |
+| 5.02 | Organisation APIs | Completed | — | Create, current, rename (owner-only, C-1). Settings deferred (O-1). phase-05-spec.md. |
+| 5.03 | Membership APIs | Completed | — | Retrieve, suspend, remove, reinstate (O-2). Invite and accept from 3.14. phase-05-spec.md. |
+| 5.04 | Role APIs | Completed | — | Roles CRUD, set permissions (C-4), assign and revoke. test_phase5_role_api.py, test_phase5_role_services.py. |
+| 5.05 | Agent APIs | Completed | — | Agents CRUD, versions, publish, pause, resume (O-3), archive. test_phase5_agent_api.py, test_phase5_management_services.py. |
+| 5.06 | Knowledge APIs | Planned | — | Moved to Phase 7 (P5-S1); full text in that phase file. |
+| 5.07 | Conversation APIs | Planned | — | Moved to Phase 9 (P5-S1); full text in that phase file. |
+| 5.08 | Support APIs | Planned | — | Moved to Phase 9 (P5-S1); full text in that phase file. |
+| 5.09 | Escalation APIs | Planned | — | Moved to Phase 9 (P5-S1); full text in that phase file. |
+| 5.10 | Integration APIs | Planned | — | Moved to Phase 8 (P5-S1); full text in that phase file. |
+| 5.11 | Audit APIs | Completed | — | Read-only audit lists, entity-scoped visibility (O-4, C-5). test_phase5_audit_api.py. |
+| 5.12 | API security tests | Completed | — | Security cases in each module; TenantWriteThrottle 60/min (O-5, C-3). test_phase5_api_conventions.py. |
 
 ### Phase 6 — AI service foundation
 
