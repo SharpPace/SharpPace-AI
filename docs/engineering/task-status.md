@@ -17,7 +17,7 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 | 2 | Identity and authentication | In progress (2.02 to 2.09 completed; 2.01 to be confirmed) |
 | 3 | Multi-tenancy and RBAC | Completed (3.01–3.14; 3.04–3.14 approved by project owner 2026-12-08, code in commit 356a702, backend suite 938 passed, coverage 100%) |
 | 4 | Core business domain | In progress (consolidated proposal approved 2026-12-09; 4.01–4.03 completed; 4.14, 4.15 approved for incorporation; 4.04–4.13 deferred to mapped phases per OB-1) |
-| 5 | Core REST API | Planned |
+| 5 | Core REST API | Completed for the approved scope (5.01–5.05, 5.11, 5.12; 5.06–5.10 moved to Phases 7–9 per P5-S1). 123 Phase 5 tests passed; full suite 1227 passed, 1 xfailed; coverage gate 100%. Record: phases/phase-05-core-rest-api/phase-05-spec.md |
 | 6 | AI service foundation | Planned |
 | 7 | Knowledge and RAG | Planned |
 | 8 | Agent tools and integrations | Planned |
@@ -110,18 +110,18 @@ Planned · Ready for analysis · Test planning · Tests being written · Initial
 
 | Task | Title | Status | Jira | Notes |
 |---|---|---|---|---|
-| 5.01 | API conventions | Planned | — |  |
-| 5.02 | Organisation APIs | Planned | — |  |
-| 5.03 | Membership APIs | Planned | — |  |
-| 5.04 | Role APIs | Planned | — |  |
-| 5.05 | Agent APIs | Planned | — |  |
-| 5.06 | Knowledge APIs | Planned | — |  |
-| 5.07 | Conversation APIs | Planned | — |  |
-| 5.08 | Support APIs | Planned | — |  |
-| 5.09 | Escalation APIs | Planned | — |  |
-| 5.10 | Integration APIs | Planned | — |  |
-| 5.11 | Audit APIs | Planned | — |  |
-| 5.12 | API security tests | Planned | — |  |
+| 5.01 | API conventions | Completed | — | api-conventions.md; test_phase5_api_conventions.py. Response shape kept (P5-E1). |
+| 5.02 | Organisation APIs | Completed | — | Create, current, rename (owner-only, C-1). Settings deferred (O-1). phase-05-spec.md. |
+| 5.03 | Membership APIs | Completed | — | Retrieve, suspend, remove, reinstate (O-2). Invite and accept from 3.14. phase-05-spec.md. |
+| 5.04 | Role APIs | Completed | — | Roles CRUD, set permissions (C-4), assign and revoke. test_phase5_role_api.py, test_phase5_role_services.py. |
+| 5.05 | Agent APIs | Completed | — | Agents CRUD, versions, publish, pause, resume (O-3), archive. test_phase5_agent_api.py, test_phase5_management_services.py. |
+| 5.06 | Knowledge APIs | Planned | — | Moved to Phase 7 (P5-S1); full text in that phase file. |
+| 5.07 | Conversation APIs | Planned | — | Moved to Phase 9 (P5-S1); full text in that phase file. |
+| 5.08 | Support APIs | Planned | — | Moved to Phase 9 (P5-S1); full text in that phase file. |
+| 5.09 | Escalation APIs | Planned | — | Moved to Phase 9 (P5-S1); full text in that phase file. |
+| 5.10 | Integration APIs | Planned | — | Moved to Phase 8 (P5-S1); full text in that phase file. |
+| 5.11 | Audit APIs | Completed | — | Read-only audit lists, entity-scoped visibility (O-4, C-5). test_phase5_audit_api.py. |
+| 5.12 | API security tests | Completed | — | Security cases in each module; TenantWriteThrottle 60/min (O-5, C-3). test_phase5_api_conventions.py. |
 
 ### Phase 6 — AI service foundation
 

@@ -36,3 +36,30 @@ def has_platform_capability(user, capability):
     from permissions.platform import has_platform_capability as _f  # noqa: PLC0415
 
     return _f(user, capability)
+
+
+# --- Phase 5 (Tasks 5.02 to 5.04): role and membership facades -----------------------
+
+
+def tenant_roles_queryset():
+    from permissions.models import TenantRole  # noqa: PLC0415
+
+    return TenantRole.objects.all()
+
+
+def instantiate_system_roles(organisation):
+    from permissions.services import instantiate_system_roles as _f  # noqa: PLC0415
+
+    return _f(organisation)
+
+
+def assign_role(**kwargs):
+    from permissions.services import assign_role as _f  # noqa: PLC0415
+
+    return _f(**kwargs)
+
+
+def revoke_role(**kwargs):
+    from permissions.services import revoke_role as _f  # noqa: PLC0415
+
+    return _f(**kwargs)

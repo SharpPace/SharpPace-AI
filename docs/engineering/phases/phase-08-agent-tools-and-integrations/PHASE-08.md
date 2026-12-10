@@ -106,3 +106,16 @@ Define:
 
 Credentials must be stored securely using the approved secrets strategy.
 
+## Tasks moved from Phase 5
+
+Moved from Phase 5 by decision P5-S1 (`docs/engineering/proposals/phase-05-consolidated-proposal.md` §1, P5-S1). Task numbers are unchanged for traceability.
+
+### Task 5.10 — Integration APIs
+
+Implement:
+
+- List available integrations.
+- Connect integration.
+- Validate connection.
+- Disconnect integration.
+- Retrieve connection status.

@@ -166,3 +166,19 @@ Track:
 - Failure reason.
 - Completion time.
 
+## Tasks moved from Phase 5
+
+Moved from Phase 5 by decision P5-S1 (`docs/engineering/proposals/phase-05-consolidated-proposal.md` §1, P5-S1). Task numbers are unchanged for traceability.
+
+### Task 5.06 — Knowledge APIs
+
+Implement:
+
+- Create knowledge base.
+- Retrieve knowledge base.
+- Add source.
+- Upload document.
+- List sources.
+- Refresh source.
+- Retrieve processing status.
+- Remove source.
