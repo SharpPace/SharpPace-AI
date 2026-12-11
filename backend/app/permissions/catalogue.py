@@ -1,6 +1,6 @@
 """The platform permission catalogue (Task 3.04).
 
-Single source of truth for every permission key the application understands (44 keys).
+Single source of truth for every permission key the application understands (48 keys).
 """
 
 _NON_DELEGABLE = frozenset(
@@ -76,6 +76,9 @@ _KEYS = [
     ("escalations.view", "View escalations."),
     ("escalations.assign", "Assign an escalation."),
     ("escalations.resolve", "Resolve an escalation."),
+    ("support.view", "View support tickets."),
+    ("support.create", "Create a support ticket."),
+    ("support.update", "Update a support ticket."),
     ("integrations.view", "View integrations."),
     ("integrations.connect", "Connect an integration."),
     ("integrations.update", "Update an integration."),

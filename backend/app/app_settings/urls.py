@@ -16,4 +16,6 @@ urlpatterns = [
     path("api/v1/", include("audit.urls")),
     path("api/v1/", include("knowledge.urls")),
     path("api/v1/", include("integrations.urls")),
+    path("api/v1/", include("conversations.urls")),
+    path("api/v1/", include("support.urls")),
 ]

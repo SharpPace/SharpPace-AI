@@ -1,5 +1,6 @@
 """Reusable DRF permission classes (Task 3.11)."""
 
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
 
 from core import authorization
@@ -37,6 +38,18 @@ def require_permission(permission_key):
     authorization.validate_permission_key(permission_key)
     name = "HasTenantPermission_" + permission_key.replace(".", "_")
     return type(name, (HasTenantPermission,), {"permission_key": permission_key})
+
+
+def ensure_permission(request, permission_key, obj=None):
+    """Per-operation check for views whose key depends on the request body.
+
+    Call it once without `obj` (before the lookup, so a missing permission is 403
+    whatever the id) and once with the scoped object found. Raises PermissionDenied.
+    """
+    if not authorization.has_tenant_permission(
+        membership=request.membership, permission_key=permission_key, obj=obj
+    ):
+        raise PermissionDenied(HasTenantPermission.message)
 
 
 class HasPlatformCapability(BasePermission):

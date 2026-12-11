@@ -8,7 +8,7 @@ dependencies = []
 DJANGO_SETTINGS_MODULE = "app_settings.settings.test"
 python_files = ["test_*.py"]
 testpaths = ["core", "user", "organisations", "permissions", "audit", "agents",
-    "knowledge", "integrations"]  # add each feature app here when its phase starts
+    "knowledge", "integrations", "conversations", "support"]  # add each feature app here when its phase starts
 addopts = "--strict-markers -ra"
 filterwarnings = ["error"]
 markers = [

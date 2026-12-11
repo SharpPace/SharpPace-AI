@@ -62,5 +62,5 @@ Write-Host "Running pytest --cov against $($env:POSTGRES_HOST):$($env:POSTGRES_P
 Set-Location $BackendApp
 # --cov alone would swallow the next CLI arg as the coverage source. Pin packages
 # so remaining args stay test paths / pytest options. fail_under lives in pyproject.toml.
-& $VenvPython -m pytest --cov=core --cov=app_settings @PytestArgs
+& $VenvPython -m pytest --cov=core --cov=app_settings --cov=conversations --cov=support @PytestArgs
 exit $LASTEXITCODE
