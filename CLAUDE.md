@@ -36,14 +36,14 @@ If sources conflict, stop and report the conflict. Do not pick one silently.
 
 The roadmap governs backend work. It differs from the Amos packs, which describe direct TDD in the IDE.
 
-**Proposal granularity.** By default, produce **one consolidated proposal per phase** covering every task in that phase, so the owner reviews the whole phase at once (this is how Phase 3 was run). Write every file in full, flat — no placeholders or ellipses — with each task keeping its own recommendation and test-mapping table. The per-task TDD and owner-incorporation cycle in steps 4–9 is still followed **one task at a time at incorporation** (RED → owner incorporates → GREEN → §9 bookkeeping, in task order); only the proposal and review step is batched. A single task may still get its own proposal when the owner asks or when a task is standalone/urgent. Confirm the granularity with the owner at the start of each phase.
+**One task at a time.** Work on exactly one task at a time, and write exactly one proposal per task, as in Phase 1. Do not write consolidated, phase-wide, or multi-task proposals, and do not start the next task or draft its proposal until the current task is approved, incorporated, tested, and its §9 bookkeeping is done. The proposal for the open task is the only file in `docs/engineering/proposals/`. Write every file in full, flat — no placeholders or ellipses — with the code, the recommendations, and the test-mapping table for that task (see step 6).
 
 1. Identify the phase and task. Do not start a different task without permission.
 2. Inspect the repo, the PRD, and the relevant architecture docs. Do not assume unapproved code exists.
 3. Write a test plan: behaviour, files, cases, security and permission cases, expected failures.
 4. Write tests in the IDE. Tests are the only backend files I may create or edit directly.
 5. Run them and report: command, discovered, passed, failed, skipped, failure reasons.
-6. Before writing any proposal, complete the source check in section 8a. Then write the proposal as a Markdown file — `docs/engineering/proposals/phase-<NN>-consolidated-proposal.md` for a phase proposal, or `task-<id>-proposal.md` for a single task — and summarise it in the conversation. Include every file in full, with exact paths, dependencies, database impact, security impact, and a test-mapping table. Do not use placeholders or ellipses. List every source consulted and what it changed.
+6. Before writing any proposal, complete the source check in section 8a. Then write the proposal for this one task as a Markdown file, `docs/engineering/proposals/task-<id>-proposal.md`, and summarise it in the conversation. Include every file in full, with exact paths, dependencies, database impact, security impact, every recommendation (from the §8a source check and your own review, each with cost and risk), and a test-mapping table. Do not use placeholders or ellipses. List every source consulted and what it changed.
 7. End with `AWAITING PROJECT-OWNER APPROVAL — DO NOT IMPLEMENT DIRECTLY IN IDE.` Then wait.
 8. After the owner incorporates the code, rerun tests and report actual results. If a test fails because of implementation, propose a corrected full file and wait.
 9. Never modify backend application code to make tests pass. Never delete valid tests. Never weaken security checks.
@@ -110,6 +110,11 @@ Backend (Django and FastAPI):
 | Library API correctness | Context7 (`resolve-library-id`, then `query-docs`) at the pinned version |
 | Infrastructure docs | Terraform MCP |
 | Design direction | `AmosFrontend` design inspiration, then Figma MCP if given a frame |
+| LangGraph / LangChain API docs | `langgraph-docs-mcp` (`list_doc_sources`, then `fetch_docs`), in addition to `AmosLanggraph` and Context7 |
+| GitHub issues, pull requests, branches, reviews | `github` MCP, only when the owner asks (see §9 and §8b) |
+| Check the running frontend in a browser | `playwright` MCP, only when the owner asks |
+| IDE inspection (symbols, file problems, run configurations) | `pycharm` MCP, when PyCharm is open |
+| Web research outside the project's docs and the sources above | `tavily-remote-mcp` (see §8b for what a query may contain) |
 
 Rules:
 - Fetch the source index first, then only the files that match the task.
@@ -135,8 +140,36 @@ Before writing a proposal, plan, test plan, or implementation for any backend, f
 5. **Recommendations, not silent changes.** If an Amos pack or Context7 suggests a better or newer option, put it in the proposal as a recommendation with cost and risk, and wait. Where an approved project decision (sections 2 and 3, or a phase spec) conflicts with an Amos default, keep the approved decision and say so. If the conflict is open, ask.
 6. **If a source is unreachable or silent**, say which one, and follow section 8's fallback rules.
 
-If an MCP is unreachable (`amos-remote` runs on localhost:8000), say so and ask whether to continue from the project's own code.
+If an MCP is unreachable (`amos-remote` is the hosted endpoint `https://amos-remote-mcp-sr2wyyb7hq-lz.a.run.app/sse`, configured in `.mcp.json` and authorised by `AMOS_REMOTE_TOKEN`), say so and ask whether to continue from the project's own code.
 If an MCP is silent on a topic, write in the existing project style, mark the code as new, and ask for big choices (library, auth, data model, platform).
+
+### 8b. MCP servers available and their rules
+
+Project servers, configured in `.mcp.json`:
+
+| Server | Use it for | Needs |
+|---|---|---|
+| `amos-remote` | Amos packs (`AmosDrf`, `AmosFastapi`, `AmosLanggraph`, `AmosFrontend`, `AmosMui`, `AmosProduction`, `AmosTerraform`) | `AMOS_REMOTE_TOKEN` |
+| `context7` | Current library API docs at the pinned version | network |
+| `mui-mcp` | Current MUI API (always together with `AmosMui`) | `npx` |
+| `langgraph-docs-mcp` | LangGraph and LangChain docs | `uvx` |
+| `terraform` | Terraform provider and registry docs | `TFE_TOKEN` |
+| `github` | Issues, pull requests, branches, reviews | Docker running, `GITHUB_PERSONAL_ACCESS_TOKEN` |
+| `playwright` | Browser checks of the frontend | `npx` |
+| `pycharm` | IDE symbols, file problems, run configurations | PyCharm open (MCP port 64342) |
+| `tavily-remote-mcp` | Web search and page extraction | `TAVILY_TOKEN`, `npx` |
+
+Available in some sessions from the user's own settings, not from `.mcp.json`: `figma` (design frames), `aws-mcp` (AWS documentation and account queries), and claude.ai connectors (Claude Docs, Gmail, Google Calendar, Google Drive).
+
+Rules:
+- Tokens come from environment variables (set with `scripts/set-mcp-env.ps1`). Never write a token value into any file, proposal, log, or message.
+- Check the server list before saying a source is unavailable, and use the matching server instead of relying on memory.
+- `github`: read freely. Create, comment on, merge, or push only when the owner asks, and follow §9 for commits and branches.
+- `terraform` and `aws-mcp`: documentation and read-only lookups only. Any apply, destroy, import, or state command follows §7 and needs owner review.
+- `tavily-remote-mcp`: queries leave the machine. Do not put secrets, tenant or customer data, personal details, or private project details in a query.
+- `playwright`: only against local or dev environments, never production, and never with real credentials.
+- The Claude Docs, Gmail, Google Calendar, and Google Drive connectors are not part of the project workflow. Proposals stay as Markdown files in `docs/engineering/proposals/` (§9). Use these connectors only when the owner asks.
+- If a server times out or needs authorisation, say which one and continue by the fallback rules above. Do not retry in a loop, and do not look for a way around an authorisation block.
 
 ## 9. Working rules
 
@@ -144,7 +177,7 @@ If an MCP is silent on a topic, write in the existing project style, mark the co
 - Never silently change an approved design.
 - Report test and build results exactly as they are. Do not mark work complete without evidence.
 - Commit or push only when asked. Branch from `main`. Never commit to `main` directly.
-- Proposals go in their own file in `docs/engineering/proposals/` until approved — one consolidated file per phase by default (`phase-<NN>-consolidated-proposal.md`), or a single-task file (`task-1.04-proposal.md`) when the owner asks. After approval, merge into the owning phase file (for Phase 1 scope, `docs/engineering/phases/phase-01-django-project-foundation/PHASE-01.md`, and Phase 1 approved records, `phase-01-spec.md` in the same folder; for Phase 0 foundation conventions, `phase-00-spec.md`).
+- Proposals go in their own file in `docs/engineering/proposals/` until approved — one file per task (`task-1.04-proposal.md`), and only the open task's file is kept in that folder. After approval, merge into the owning phase file and remove the proposal file from the folder (for Phase 1 scope, `docs/engineering/phases/phase-01-django-project-foundation/PHASE-01.md`, and Phase 1 approved records, `phase-01-spec.md` in the same folder; for Phase 0 foundation conventions, `phase-00-spec.md`).
 - Keep `docs/` accurate when work changes them. Task status lives only in `docs/engineering/task-status.md`: update it in the same change that moves a task (roadmap section 14 states).
 - Do not add dependencies not listed in the approved stack without approval.
 

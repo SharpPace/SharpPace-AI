@@ -1587,7 +1587,7 @@ urlpatterns = [
 ```markdown
 # API conventions
 
-Status: Phase 5 (Task 5.01). Approved in docs/engineering/proposals/phase-05-consolidated-proposal.md.
+Status: Phase 5 (Task 5.01). Approved in docs/engineering/phases/phase-05-core-rest-api/phase-05-consolidated-proposal.md.
 
 ## URLs
 - Every API route is under `/api/v1/`. Health probes stay unversioned.

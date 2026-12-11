@@ -17,3 +17,16 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "apikey"
 EMAIL_HOST_PASSWORD = env_str("SENDGRID_API_KEY")  # noqa: F405
+
+
+STORAGES["default"] = {
+    "BACKEND": "storages.backends.s3.S3Storage",
+    "OPTIONS": {
+        "bucket_name": env_str("KNOWLEDGE_S3_BUCKET"),
+        "region_name": env_str("AWS_S3_REGION"),
+        "default_acl": None,
+        "querystring_auth": True,
+        "file_overwrite": False,
+        "signature_version": "s3v4",
+    },
+}

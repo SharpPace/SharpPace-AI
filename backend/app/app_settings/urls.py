@@ -14,4 +14,5 @@ urlpatterns = [
     path("api/v1/", include("permissions.urls")),
     path("api/v1/", include("agents.urls")),
     path("api/v1/", include("audit.urls")),
+    path("api/v1/", include("knowledge.urls")),
 ]

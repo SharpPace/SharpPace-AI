@@ -90,7 +90,7 @@ The MVP agent must not autonomously:
 
 ## Tasks moved from Phase 4
 
-Moved from Phase 4 by decision OB-1 (`docs/engineering/proposals/phase-04-consolidated-proposal.md` §1). Task numbers are unchanged for traceability.
+Moved from Phase 4 by decision OB-1 (`docs/engineering/phases/phase-04-core-business-domain/phase-04-consolidated-proposal.md` §1). Task numbers are unchanged for traceability.
 
 ### Task 4.13 — Integrations
 
@@ -108,7 +108,7 @@ Credentials must be stored securely using the approved secrets strategy.
 
 ## Tasks moved from Phase 5
 
-Moved from Phase 5 by decision P5-S1 (`docs/engineering/proposals/phase-05-consolidated-proposal.md` §1, P5-S1). Task numbers are unchanged for traceability.
+Moved from Phase 5 by decision P5-S1 (`docs/engineering/phases/phase-05-core-rest-api/phase-05-consolidated-proposal.md` §1, P5-S1). Task numbers are unchanged for traceability.
 
 ### Task 5.10 — Integration APIs
 

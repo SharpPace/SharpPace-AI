@@ -4,3 +4,7 @@ drf-spectacular==0.30.0
 google-auth==2.63.1
 psycopg[binary]==3.3.9
 requests==2.34.2
+celery[redis]==5.4.0
+redis==5.2.1
+boto3==1.44.22
+django-storages[s3]==1.14.6

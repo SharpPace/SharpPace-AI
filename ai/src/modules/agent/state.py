@@ -1,13 +1,23 @@
-"""Graph state and its initial value (Task 6.05)."""
+"""Graph state and its initial value (Tasks 6.05, 7.06/7.08)."""
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import Literal, TypedDict
+
+AnswerStatus = Literal["cited", "partial", "no_source"]
 
 
 class TokenUsage(TypedDict):
     input_tokens: int
     output_tokens: int
+
+
+class EvidenceRef(TypedDict):
+    label: str
+    chunk_id: int
+    source_id: str
+    location: str
+    title: str
 
 
 class GraphState(TypedDict):
@@ -26,6 +36,14 @@ class GraphState(TypedDict):
     token_usage: TokenUsage
     status: str
     error_category: str | None
+    # Phase 7 (retrieval + grounding)
+    retrieval_enabled: bool
+    retrieval_attempted: bool
+    evidence: list[EvidenceRef]
+    sources_block: str
+    answer_status: AnswerStatus
+    citations: list[str]
+    embedding_input_tokens: int
 
 
 def initial_state(
@@ -34,6 +52,7 @@ def initial_state(
     input_message: str,
     max_generation_attempts: int,
     escalation_enabled: bool = True,
+    retrieval_enabled: bool = False,
 ) -> GraphState:
     return GraphState(
         system_prompt=system_prompt,
@@ -51,4 +70,11 @@ def initial_state(
         token_usage={"input_tokens": 0, "output_tokens": 0},
         status="",
         error_category=None,
+        retrieval_enabled=retrieval_enabled,
+        retrieval_attempted=False,
+        evidence=[],
+        sources_block="",
+        answer_status="no_source",
+        citations=[],
+        embedding_input_tokens=0,
     )

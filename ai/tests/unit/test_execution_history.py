@@ -77,16 +77,20 @@ def test_record_does_not_retain_message_content():
         escalated=False,
     )
     dumped = rec.model_dump()
-    serialised = str(dumped).lower()
-    for banned in (
+    # No content-bearing field exists (checked by exact key name, so the safe
+    # `answer_status` label does not trip the `answer` guard).
+    banned_keys = {
         "message",
         "answer",
+        "answer_text",
         "content",
-        "token=",
-        "secret",
-        "password",
-        "authorization",
-    ):
+        "prompt",
+        "input_message",
+    }
+    assert not (banned_keys & set(dumped.keys()))
+    # And no secret/credential material leaks into any value.
+    serialised = str(dumped).lower()
+    for banned in ("token=", "secret", "password", "authorization"):
         assert banned not in serialised, f"execution record leaked {banned!r}"
 
 
@@ -145,6 +149,10 @@ def test_record_has_exactly_the_documented_keys():
         "model_id",
         "error_category",
         "duration_ms",
+        # Phase 7 safe metadata: counts and a status label, still no customer text.
+        "retrieval_hit_count",
+        "answer_status",
+        "citation_count",
     }
 
 

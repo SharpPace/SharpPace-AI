@@ -51,7 +51,7 @@ def test_creates_every_template_grant_for_the_organisation(make_org):
     stored = RolePermissionGrant.objects.filter(organisation=org)
     assert stored.count() == _total_grants()
     owner = TenantRole.objects.get(organisation=org, role_key="owner")
-    assert RolePermissionGrant.objects.filter(role=owner).count() == 44
+    assert RolePermissionGrant.objects.filter(role=owner).count() == 45
 
 
 @pytest.mark.django_db

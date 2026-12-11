@@ -1,4 +1,4 @@
-"""Agent execution lifecycle (Task 6.06)."""
+"""Agent execution lifecycle (Tasks 6.06, 7.06/7.08)."""
 
 from __future__ import annotations
 
@@ -13,13 +13,13 @@ from src.infrastructure.logging import log_event
 from src.modules.agent.consts import ESCALATE_PREFIX
 from src.modules.agent.graph import build_graph
 from src.modules.agent.history import (
-    ExecutionRecord,
     ExecutionStatus,
     build_execution_record,
 )
 from src.modules.agent.schemas import AgentOutput, ExecuteResponse
 from src.modules.agent.state import initial_state
 from src.modules.execution_context.schemas import ExecutionContext
+from src.modules.knowledge.retrieval import Retriever
 from src.modules.llm.dependencies import config_from_settings
 from src.modules.llm.provider import LLMProvider
 
@@ -54,20 +54,30 @@ def _system_prompt(context: ExecutionContext) -> str:
     return f"{context.agent_config.instructions}\n\n{_INJECTION_RULE}"
 
 
-def execute_agent(
+async def execute_agent(
     *,
     context: ExecutionContext,
     input_message: str,
     provider: LLMProvider,
     settings: Settings,
+    retriever: Retriever | None = None,
 ) -> ExecuteResponse:
     execution_id = str(uuid.uuid4())
     started = time.perf_counter()
     config = config_from_settings(settings)
 
+    retrieval_enabled = bool(
+        retriever is not None
+        and context.agent_config.knowledge_base_ids
+        and "knowledge.view" in context.allowed_capabilities
+    )
     graph = build_graph(
         provider=provider,
         config=config,
+        retriever=retriever if retrieval_enabled else None,
+        organisation_id=context.organisation_id,
+        knowledge_base_ids=context.agent_config.knowledge_base_ids,
+        model_key=context.agent_config.embedding_model_key,
         max_response_characters=context.agent_config.max_response_characters,
     )
     state = initial_state(
@@ -75,10 +85,13 @@ def execute_agent(
         input_message=input_message,
         max_generation_attempts=settings.graph_max_generation_attempts,
         escalation_enabled=context.agent_config.escalation_enabled,
+        retrieval_enabled=retrieval_enabled,
     )
 
     try:
-        final = graph.invoke(state, {"recursion_limit": settings.graph_recursion_limit})
+        final = await graph.ainvoke(
+            state, {"recursion_limit": settings.graph_recursion_limit}
+        )
     except GraphRecursionError:
         final = {
             **state,
@@ -97,7 +110,7 @@ def execute_agent(
     status = _as_status(final["status"] or ("escalated" if escalate else "succeeded"))
     message = _ESCALATION_FALLBACK if escalate else final["answer"]
 
-    record: ExecutionRecord = build_execution_record(
+    record = build_execution_record(
         execution_id=execution_id,
         organisation_id=str(context.organisation_id),
         agent_id=str(context.agent_id),
@@ -111,6 +124,9 @@ def execute_agent(
         error_category=final["error_category"],
         duration_ms=duration_ms,
         escalated=escalate,
+        retrieval_hit_count=len(final.get("evidence", [])),
+        answer_status=final.get("answer_status", "no_source"),
+        citation_count=len(final.get("citations", [])),
     )
     log_event(logger, "agent_execution", **record.model_dump())
 
@@ -122,6 +138,8 @@ def execute_agent(
             escalate=escalate,
             escalation_reason=final["escalation_reason"] if escalate else None,
             escalation_detail=final["escalation_detail"] if escalate else None,
+            citations=final.get("citations", []) if not escalate else [],
+            answer_status=final.get("answer_status", "no_source"),
         ),
         history=record,
     )

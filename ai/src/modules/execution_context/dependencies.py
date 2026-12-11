@@ -3,32 +3,33 @@
 from __future__ import annotations
 
 import json
-import time
 
 from pydantic import ValidationError
 from starlette.requests import Request
 
-from src.infrastructure.config import Settings
-from src.infrastructure.internal_auth import (
-    ExpiredRequestError,
-    InvalidSignatureError,
-    NonceStore,
-    ReplayedNonceError,
-    verify_internal_signature,
-)
 from src.infrastructure.logging import correlation_id_var
 from src.modules.common.exceptions import (
-    NotAuthenticatedError,
-    PayloadTooLargeError,
     PermissionDeniedError,
     ValidationFailedError,
 )
+from src.modules.common.signed_request import (
+    NONCE_HEADER,
+    SIGNATURE_HEADER,
+    TIMESTAMP_HEADER,
+    verify_signed_body,
+)
 from src.modules.execution_context.schemas import ExecuteRequest, ExecutionContext
 
-TIMESTAMP_HEADER = "X-SharpPace-Timestamp"
-NONCE_HEADER = "X-SharpPace-Nonce"
-SIGNATURE_HEADER = "X-SharpPace-Signature"
 REQUIRED_PERMISSION = "agents.execute"
+
+__all__ = [
+    "NONCE_HEADER",
+    "REQUIRED_PERMISSION",
+    "SIGNATURE_HEADER",
+    "TIMESTAMP_HEADER",
+    "SignedExecution",
+    "require_signed_execution",
+]
 
 
 class SignedExecution:
@@ -38,44 +39,7 @@ class SignedExecution:
 
 
 async def require_signed_execution(request: Request) -> SignedExecution:
-    settings: Settings = request.app.state.settings
-    nonce_store: NonceStore | None = getattr(request.app.state, "nonce_store", None)
-
-    timestamp_raw = request.headers.get(TIMESTAMP_HEADER)
-    nonce = request.headers.get(NONCE_HEADER)
-    signature = request.headers.get(SIGNATURE_HEADER)
-    if not timestamp_raw or not nonce or not signature:
-        raise NotAuthenticatedError("missing internal authentication headers")
-
-    try:
-        timestamp = int(timestamp_raw)
-    except ValueError as exc:
-        raise NotAuthenticatedError("invalid timestamp header") from exc
-
-    body = await request.body()
-    if len(body) > settings.max_request_body_bytes:
-        raise PayloadTooLargeError("request body exceeds maximum allowed size")
-
-    try:
-        verify_internal_signature(
-            token=settings.internal_token.get_secret_value(),
-            method=request.method,
-            path=request.url.path,
-            timestamp=timestamp,
-            nonce=nonce,
-            body=body,
-            signature=signature,
-            max_age_seconds=settings.context_max_age_seconds,
-            max_future_skew_seconds=settings.context_max_future_skew_seconds,
-            now=int(time.time()),
-            nonce_store=nonce_store,
-        )
-    except ExpiredRequestError as exc:
-        raise NotAuthenticatedError("stale internal request") from exc
-    except ReplayedNonceError as exc:
-        raise NotAuthenticatedError("replayed internal request") from exc
-    except InvalidSignatureError as exc:
-        raise NotAuthenticatedError("invalid internal signature") from exc
+    body = await verify_signed_body(request)
 
     try:
         data = json.loads(body or b"{}")
