@@ -53,6 +53,8 @@ jobs:
       # Required by app_settings.settings.prod, which the bootstrap tests import.
       # CI-only placeholder bucket name. Nothing connects to S3 in the test run.
       KNOWLEDGE_S3_BUCKET: ci-only-knowledge-bucket
+      # Also required by app_settings.settings.prod. CI-only placeholder; nothing calls AWS.
+      AWS_S3_REGION: us-east-1
 
     defaults:
       run:
