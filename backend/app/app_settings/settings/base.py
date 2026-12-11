@@ -75,6 +75,8 @@ INSTALLED_APPS = [
     "agents",
     "knowledge",
     "integrations",
+    "conversations",
+    "support",
 ]
 
 MIDDLEWARE = [
@@ -207,6 +209,39 @@ AI_INTERNAL_TOKEN = env_str(
 )  # shared HMAC secret; '' disables internal routes
 KNOWLEDGE_NONCE_REDIS_URL = env_str("KNOWLEDGE_NONCE_REDIS_URL", "redis://redis:6379/1")
 KNOWLEDGE_INTERNAL_MAX_AGE_SECONDS = int(env_str("KNOWLEDGE_INTERNAL_MAX_AGE_SECONDS", "30"))
+
+# Hop 1: Django -> Platform Planner (Task 9.02). Keys come from the secrets manager.
+PLANNER_CLIENT = env_str("PLANNER_CLIENT", "conversations.planner_client.HttpPlannerClient")
+PLANNER_BASE_URL = env_str("PLANNER_BASE_URL", "")
+PLANNER_KEY_ID = env_str("PLANNER_KEY_ID", "")
+PLANNER_SIGNING_KEY = env_str("PLANNER_SIGNING_KEY", "")
+PLANNER_TIMEOUT_S = int(env_str("PLANNER_TIMEOUT_S", "30"))
+
+# Public widget (Task 9.05). Limits are (requests, window in seconds).
+WIDGET_SESSION_TTL_S = int(env_str("WIDGET_SESSION_TTL_S", str(24 * 3600)))
+WIDGET_MAX_MESSAGE_CHARACTERS = 4000
+WIDGET_MAX_TURNS = int(env_str("WIDGET_MAX_TURNS", "100"))
+# Number of reverse proxies we run in front of Django; X-Forwarded-For is trusted only that
+# deep (0 = ignore the header). Set it per environment, never from request data.
+WIDGET_TRUSTED_PROXY_COUNT = int(os.environ.get("WIDGET_TRUSTED_PROXY_COUNT", "0"))
+WIDGET_RATE_LIMITS = {
+    "ip": (30, 60),
+    "session": (20, 60),
+    "org": (300, 60),
+}
+
+# Rate-limit counters live in the Django cache. Set CACHE_REDIS_URL so every worker shares them.
+_CACHE_REDIS_URL = env_str("CACHE_REDIS_URL", "")
+CACHES = {
+    "default": (
+        {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": _CACHE_REDIS_URL}
+        if _CACHE_REDIS_URL
+        else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    )
+}
+
+# Most tickets the AI agent may create per organisation per hour (Task 5.09).
+AGENT_TICKET_HOURLY_CAP = int(env_str("AGENT_TICKET_HOURLY_CAP", "60"))
 
 # Object storage for uploaded documents and manual content (django-storages / S3).
 # dev/test use the local filesystem; prod overrides STORAGES to S3 (see prod.py).

@@ -20,6 +20,10 @@ CURRENT_ORGANISATION_URL = "/api/v1/organisations/current/"
 MEMBERS_URL = "/api/v1/organisations/members/"
 ROLES_URL = "/api/v1/roles/"
 AGENTS_URL = "/api/v1/agents/"
+CONVERSATIONS_URL = "/api/v1/conversations/"
+TICKETS_URL = "/api/v1/support/tickets/"
+ESCALATIONS_URL = "/api/v1/escalations/"
+APPROVALS_URL = "/api/v1/approvals/"
 AUTHORIZATION_EVENTS_URL = "/api/v1/audit/authorization-events/"
 DOMAIN_EVENTS_URL = "/api/v1/audit/domain-events/"
 
@@ -38,6 +42,31 @@ def role_url(public_id, action=""):
 def agent_url(public_id, action=""):
     base = f"{AGENTS_URL}{public_id}/"
     return f"{base}{action}" if action else base
+
+
+def conversation_url(public_id, action=""):
+    base = f"{CONVERSATIONS_URL}{public_id}/"
+    return f"{base}{action}" if action else base
+
+
+def escalation_url(public_id):
+    return f"{ESCALATIONS_URL}{public_id}/"
+
+
+def approval_url(public_id, action=""):
+    return f"{APPROVALS_URL}{public_id}/{action}"
+
+
+def make_staff(organisation, email, *permission_keys, scope="tenant"):
+    """An active member holding exactly the given permission keys at `scope`."""
+    member = make_member(organisation, email)
+    for key in permission_keys:
+        grant_permission(organisation, member, key, scope=scope)
+    return member
+
+
+def ticket_url(public_id):
+    return f"{TICKETS_URL}{public_id}/"
 
 
 def make_org(name="Acme Retail", slug=None):

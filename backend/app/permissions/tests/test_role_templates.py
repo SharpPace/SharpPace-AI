@@ -10,7 +10,7 @@ approval; the owner may change any of them, and the tests change with them):
 - R5: five system templates: owner, administrator, manager, support_agent,
   analyst.
 - R6: `DELEGABLE_KEYS` comes from `permissions.catalogue`. Nothing re-declares it.
-- R7: the owner template grants all 45 keys at tenant scope. Owner-only powers come
+- R7: the owner template grants all 48 keys at tenant scope. Owner-only powers come
   from `OrganisationOwnership`, not from the role.
 - Administrator excludes every `billing.*` key.
 - Support agents work on assigned conversations and escalations only.
@@ -57,10 +57,10 @@ def test_every_granted_scope_is_a_valid_scope():
 
 
 @pytest.mark.unit
-def test_owner_grants_all_45_keys_at_tenant_scope():
+def test_owner_grants_all_48_keys_at_tenant_scope():
     owner = _grants("owner")
     assert set(owner) == PERMISSION_KEYS
-    assert len(owner) == 45
+    assert len(owner) == 48
     assert set(owner.values()) == {Scope.TENANT}
 
 

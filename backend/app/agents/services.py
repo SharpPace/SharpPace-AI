@@ -261,3 +261,8 @@ def archive(agent, *, actor=None, actor_membership=None):
     agent.save(update_fields=["status", "updated_by", "updated_at"])
     _audit(agent, "agent.archived", actor, actor_membership)
     return agent
+
+
+def find_agent(organisation, public_id):
+    """The organisation's agent with this public id, or None (foreign ids too)."""
+    return Agent.objects.filter(organisation=organisation, public_id=public_id).first()

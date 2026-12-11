@@ -87,6 +87,21 @@ def create_knowledge_base(*, organisation, actor=None, actor_membership=None, na
 
 
 @transaction.atomic
+def active_knowledge_base_refs(organisation):
+    """Public ids and the embedding model key of the organisation's active knowledge bases.
+
+    Used to build the Django-authorised execution context for the AI runtime. Only
+    this organisation's bases are returned; the model key is the first base's (empty
+    when there is none).
+    """
+    bases = list(
+        KnowledgeBase.objects.filter(
+            organisation=organisation, status=KnowledgeBase.Status.ACTIVE
+        ).order_by("created_at")
+    )
+    return [str(kb.public_id) for kb in bases], (bases[0].embedding_model_key if bases else "")
+
+
 def archive_knowledge_base(*, knowledge_base, actor=None, actor_membership=None):
     locked = KnowledgeBase.objects.select_for_update().get(pk=knowledge_base.pk)
     if locked.status == KnowledgeBase.Status.ARCHIVED:

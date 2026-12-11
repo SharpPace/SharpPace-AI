@@ -343,9 +343,23 @@ def _object_in_scope(membership, obj, scopes):
             return True
     if Scope.ASSIGNED in scopes:
         assigned_field = getattr(model, "SCOPE_ASSIGNED_FIELD", None)
-        if assigned_field and getattr(obj, f"{assigned_field}_id", None) == membership.id:
+        if assigned_field and _assigned_member_id(obj, assigned_field) == membership.id:
             return True
     return False
+
+
+def _assigned_member_id(obj, path):
+    """The member id at `path` (`field` or `link__field`), or None if any link is missing.
+
+    Mirrors the lookup path `apply_scope` filters on, so a row listed for a member
+    is also openable by them. A missing link never matches (fail closed).
+    """
+    *links, field = path.split("__")
+    for link in links:
+        obj = getattr(obj, link, None)
+        if obj is None:
+            return None
+    return getattr(obj, f"{field}_id", None)
 
 
 def has_tenant_permission(*, membership, permission_key, obj=None):

@@ -10,6 +10,9 @@ _SUPPORT_GRANTS = {
     "conversations.close": Scope.ASSIGNED,
     "escalations.view": Scope.ASSIGNED,
     "escalations.resolve": Scope.ASSIGNED,
+    "support.view": Scope.ASSIGNED,
+    "support.create": Scope.ASSIGNED,
+    "support.update": Scope.ASSIGNED,
     "knowledge.view": Scope.TENANT,
 }
 
@@ -23,6 +26,9 @@ _MANAGER_GRANTS = {
     "escalations.view": Scope.TENANT,
     "escalations.assign": Scope.TENANT,
     "escalations.resolve": Scope.TENANT,
+    "support.view": Scope.TENANT,
+    "support.create": Scope.TENANT,
+    "support.update": Scope.TENANT,
     "knowledge.view": Scope.TENANT,
     "analytics.view": Scope.TENANT,
 }
