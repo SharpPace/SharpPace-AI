@@ -40,6 +40,7 @@ INSTALLED_PROJECT_APPS = {
     "organisations",
     "permissions",
     "agents",
+    "knowledge",
 }
 
 # Approved map (proposal section 4). Only the first two exist; the rest are

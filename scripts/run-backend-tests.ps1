@@ -37,7 +37,14 @@ Get-Content $EnvFile | ForEach-Object {
     if ($_ -match '^\s*#' -or $_ -match '^\s*$') { return }
     if ($_ -match '^\s*([^=]+)=(.*)$') {
         $name = $Matches[1].Trim()
-        $value = $Matches[2].Trim().Trim('"').Trim("'")
+        # Quoted values keep their content; unquoted values drop a trailing
+        # " # comment" so it never becomes part of the setting.
+        $raw = $Matches[2].Trim()
+        if ($raw -match '^(["''])(.*?)\1') {
+            $value = $Matches[2]
+        } else {
+            $value = ($raw -replace '\s+#.*$', '').Trim()
+        }
         Set-Item -Path "Env:$name" -Value $value
     }
 }

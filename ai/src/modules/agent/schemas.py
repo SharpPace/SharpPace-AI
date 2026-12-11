@@ -1,10 +1,10 @@
-"""Response schemas for the execute endpoint (Task 6.06)."""
+"""Response schemas for the execute endpoint (Tasks 6.06, 7.08)."""
 
 from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.modules.agent.history import ExecutionRecord
 
@@ -26,6 +26,9 @@ class AgentOutput(BaseModel):
     escalate: bool
     escalation_reason: EscalationReason | None = None
     escalation_detail: str | None = None
+    # Phase 7: server-validated citation labels and grounding status.
+    citations: list[str] = Field(default_factory=list)
+    answer_status: Literal["cited", "partial", "no_source"] = "no_source"
 
 
 class ExecuteResponse(BaseModel):

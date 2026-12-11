@@ -1,7 +1,7 @@
 
 # PHASE 5 — CORE REST API
 
-**Status:** Completed 2026-12-10 for Tasks 5.01 to 5.05, 5.11 and 5.12. Tasks 5.06 to 5.10 moved to Phases 7, 8 and 9 (P5-S1). Record: `phase-05-spec.md` in this folder. Proposal: `docs/engineering/proposals/phase-05-consolidated-proposal.md`.
+**Status:** Completed 2026-12-10 for Tasks 5.01 to 5.05, 5.11 and 5.12. Tasks 5.06 to 5.10 moved to Phases 7, 8 and 9 (P5-S1). Record: `phase-05-spec.md` in this folder. Proposal: `docs/engineering/phases/phase-05-core-rest-api/phase-05-consolidated-proposal.md`.
 
 **Objective:** Expose the core business capabilities through secure, validated DRF APIs.
 

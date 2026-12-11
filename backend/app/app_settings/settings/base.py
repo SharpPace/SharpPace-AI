@@ -44,6 +44,7 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
 SESSION_ABSOLUTE_AGE = 60 * 60 * 24 * 14  # 14 days from login; enforced by user.middleware
+KNOWLEDGE_DOMAIN_CHECK_TIMEOUT_S = int(env_str("KNOWLEDGE_DOMAIN_CHECK_TIMEOUT_S", "15"))
 
 # Task 2.05 password reset
 FRONTEND_URL = env_str("FRONTEND_URL", "http://localhost:5173")  # reset links point here (O3)
@@ -72,6 +73,7 @@ INSTALLED_APPS = [
     "organisations",
     "permissions",
     "agents",
+    "knowledge",
 ]
 
 MIDDLEWARE = [
@@ -120,6 +122,12 @@ LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
@@ -174,3 +182,52 @@ LOGGING = {
 }
 
 AUTH_USER_MODEL = "user.User"
+
+# --- Knowledge & ingestion (Phase 7, Task 5.06 / 7.09) ---
+
+# Celery (Option 1). Broker is Redis; no result backend (fire-and-forget + outbox).
+CELERY_BROKER_URL = env_str("CELERY_BROKER_URL", "redis://redis:6379/0")
+CELERY_RESULT_BACKEND = None
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_WORKER_MAX_TASKS_PER_CHILD = 50
+CELERY_TASK_DEFAULT_QUEUE = "celery"  # Django sweepers only
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
+# Which dispatcher sends ingestion messages to the AI queue (overridden in tests).
+KNOWLEDGE_INGESTION_DISPATCHER = env_str(
+    "KNOWLEDGE_INGESTION_DISPATCHER", "knowledge.dispatch.CeleryDispatcher"
+)
+
+# Internal signed callback (Option A — Phase 6 canonical string + Redis nonce).
+AI_INTERNAL_TOKEN = env_str(
+    "AI_INTERNAL_TOKEN", ""
+)  # shared HMAC secret; '' disables internal routes
+KNOWLEDGE_NONCE_REDIS_URL = env_str("KNOWLEDGE_NONCE_REDIS_URL", "redis://redis:6379/1")
+KNOWLEDGE_INTERNAL_MAX_AGE_SECONDS = int(env_str("KNOWLEDGE_INTERNAL_MAX_AGE_SECONDS", "30"))
+
+# Object storage for uploaded documents and manual content (django-storages / S3).
+# dev/test use the local filesystem; prod overrides STORAGES to S3 (see prod.py).
+KNOWLEDGE_STORAGE_PREFIX = "knowledge"
+
+# Quotas and limits (server-authoritative; UI mirrors for display only).
+KNOWLEDGE_MAX_KBS_PER_ORG = int(env_str("KNOWLEDGE_MAX_KBS_PER_ORG", "20"))
+KNOWLEDGE_MAX_SOURCES_PER_KB = int(env_str("KNOWLEDGE_MAX_SOURCES_PER_KB", "100"))
+KNOWLEDGE_MAX_DOCS_PER_KB = int(env_str("KNOWLEDGE_MAX_DOCS_PER_KB", "100"))
+KNOWLEDGE_MAX_UPLOAD_BYTES = int(env_str("KNOWLEDGE_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
+KNOWLEDGE_ALLOWED_UPLOAD_TYPES = [
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "text/plain",
+]
+KNOWLEDGE_REFRESH_COOLDOWN_SECONDS = int(env_str("KNOWLEDGE_REFRESH_COOLDOWN_SECONDS", "180"))
+KNOWLEDGE_MAX_CONCURRENT_INGESTIONS_PER_ORG = int(
+    env_str("KNOWLEDGE_MAX_CONCURRENT_INGESTIONS_PER_ORG", "2")
+)
+KNOWLEDGE_STALE_JOB_TIMEOUT_SECONDS = int(env_str("KNOWLEDGE_STALE_JOB_TIMEOUT_SECONDS", "900"))
+KNOWLEDGE_FILE_GRACE_HOURS = int(env_str("KNOWLEDGE_FILE_GRACE_HOURS", "24"))
+KNOWLEDGE_EMBED_TOKEN_BUDGET_PER_ORG_PER_DAY = int(
+    env_str("KNOWLEDGE_EMBED_TOKEN_BUDGET_PER_ORG_PER_DAY", "500000")
+)
+AI_SERVICE_BASE_URL = env_str("AI_SERVICE_BASE_URL", "http://ai:8001")

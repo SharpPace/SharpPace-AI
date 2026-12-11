@@ -1,4 +1,4 @@
-"""FastAPI application factory for the AI service (Task 6.01).
+"""FastAPI application factory for the AI service (Tasks 6.01, 7.06/7.08).
 
 No module-level ``app = create_app()``: uvicorn invokes
 ``--factory src.main:create_app`` so importing this module never triggers
@@ -19,11 +19,33 @@ from src.infrastructure.config import Settings, get_settings
 from src.infrastructure.internal_auth import InMemoryNonceStore, NonceStore
 from src.infrastructure.logging import configure_logging
 from src.infrastructure.middleware import CorrelationIdMiddleware
+from src.infrastructure.redis_nonce_store import RedisNonceStore
 from src.interfaces.api.v1.router import api_v1_router
 from src.modules.common.exceptions import DomainError
 from src.modules.health.routes import router as health_router
+from src.modules.knowledge.embeddings.dependencies import get_embedding_provider
+from src.modules.knowledge.retrieval import Retriever
 
 logger = logging.getLogger("ai.app")
+
+
+def _default_nonce_store(settings: Settings) -> NonceStore:
+    if settings.knowledge_nonce_redis_url is None:
+        return InMemoryNonceStore()  # dev and single-process tests
+    return RedisNonceStore.from_url(
+        settings.knowledge_nonce_redis_url.get_secret_value()
+    )
+
+
+def _build_retriever(settings: Settings) -> Retriever | None:
+    if not settings.ai_knowledge_enabled:
+        return None
+    return Retriever(
+        embedding_provider=get_embedding_provider(),
+        top_k=settings.retrieval_top_k,
+        overfetch=settings.retrieval_top_k * settings.retrieval_per_doc_cap,
+        min_score_by_model=settings.retrieval_min_score_by_model,
+    )
 
 
 def create_app(
@@ -43,8 +65,9 @@ def create_app(
     )
     app.state.settings = settings
     app.state.nonce_store = (
-        nonce_store if nonce_store is not None else InMemoryNonceStore()
+        nonce_store if nonce_store is not None else _default_nonce_store(settings)
     )
+    app.state.retriever = _build_retriever(settings)
     app.add_middleware(CorrelationIdMiddleware)
 
     @app.exception_handler(DomainError)

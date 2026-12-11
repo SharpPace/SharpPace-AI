@@ -12,3 +12,10 @@ DEBUG = False
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 SWAGGER_ENABLED = True
+
+# Keep test dispatch local and prevent asynchronous tasks from running inline.
+MEDIA_ROOT = BASE_DIR / "test-media"
+KNOWLEDGE_INGESTION_DISPATCHER = "knowledge.dispatch.NullDispatcher"
+CELERY_BROKER_URL = "memory://"
+KNOWLEDGE_NONCE_REDIS_URL = "redis://127.0.0.1:6379/15"
+CELERY_TASK_ALWAYS_EAGER = False

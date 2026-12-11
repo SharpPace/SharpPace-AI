@@ -1,4 +1,4 @@
-"""Validated execution context and execute request schemas (Task 6.03)."""
+"""Validated execution context and execute request schemas (Tasks 6.03, 7.06)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,10 @@ class AgentConfig(BaseModel):
     instructions: str = Field(min_length=1, max_length=16_000)
     escalation_enabled: bool = Field(default=True, strict=True)
     max_response_characters: int = Field(default=2000, gt=0, le=20_000, strict=True)
+    # Phase 7: which knowledge bases this agent may read, and the embedding model
+    # key its chunks were written under. Both come from Django, signed.
+    knowledge_base_ids: list[UUID] = Field(default_factory=list)
+    embedding_model_key: str = Field(default="", max_length=100)
 
 
 class PermissionContext(BaseModel):
