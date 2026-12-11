@@ -84,9 +84,9 @@ services:
         retries: 10
         start_period: 10s
 
-  ai:
+  customer-support-agent:
     profiles: [ "app" ]
-    build: { context: ./ai, dockerfile: Dockerfile }
+    build: { context: ., dockerfile: agents/customer-support-agent/Dockerfile }
     restart: unless-stopped
     env_file: .env
     environment:
@@ -95,9 +95,29 @@ services:
       AI_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       AI_CORE_API_BASE_URL: http://django:8000
       AI_KNOWLEDGE_ENABLED: "true"
+      # Hop 2: the planner signs with this key (separate from AI_INTERNAL_TOKEN).
+      AI_PLANNER_TO_AGENT_KEYS: '{"k1":"${PLANNER_TO_AGENT_KEY}"}'
+    # Loopback only, for host-run Django's knowledge admin calls (owner decision Q-2).
     ports: [ "127.0.0.1:8001:8001" ]
     depends_on:
       postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [ sharppace_dev ]
+
+  platform-planner:
+    profiles: [ "app" ]
+    build: { context: ., dockerfile: agents/platform-planner/Dockerfile }
+    restart: unless-stopped
+    # No env_file: the planner is stateless and gets only its own settings, so it never
+    # sees database, broker or provider credentials.
+    environment:
+      PLANNER_DJANGO_TO_PLANNER_KEYS: '{"k1":"${DJANGO_TO_PLANNER_KEY}"}'
+      PLANNER_PLANNER_TO_AGENT_KEYS: '{"k1":"${PLANNER_TO_AGENT_KEY}"}'
+      PLANNER_CUSTOMER_SUPPORT_AGENT_URL: http://customer-support-agent:8001
+      PLANNER_NONCE_REDIS_URL: redis://redis:6379/2
+    ports: [ "127.0.0.1:8002:8002" ]
+    depends_on:
+      customer-support-agent: { condition: service_started }
       redis: { condition: service_healthy }
     networks: [ sharppace_dev ]
 
@@ -137,9 +157,9 @@ services:
       redis: { condition: service_healthy }
     networks: [ sharppace_dev ]
 
-  ai-worker:
+  customer-support-worker:
     profiles: [ "app" ]
-    build: { context: ./ai, dockerfile: Dockerfile }
+    build: { context: ., dockerfile: agents/customer-support-agent/Dockerfile }
     restart: unless-stopped
     env_file: .env
     environment:
@@ -154,9 +174,9 @@ services:
       redis: { condition: service_healthy }
     networks: [ sharppace_dev ]
 
-  ai-beat:
+  customer-support-beat:
     profiles: [ "app" ]
-    build: { context: ./ai, dockerfile: Dockerfile }
+    build: { context: ., dockerfile: agents/customer-support-agent/Dockerfile }
     restart: unless-stopped
     env_file: .env
     environment:

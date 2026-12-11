@@ -1,0 +1,239 @@
+{
+  "$defs": {
+    "AgentConfig": {
+      "additionalProperties": false,
+      "description": "The agent's published configuration, loaded and signed by Django.",
+      "properties": {
+        "escalation_enabled": {
+          "default": true,
+          "title": "Escalation Enabled",
+          "type": "boolean"
+        },
+        "instructions": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Instructions",
+          "type": "string"
+        },
+        "max_response_characters": {
+          "default": 2000,
+          "exclusiveMinimum": 0,
+          "maximum": 20000,
+          "title": "Max Response Characters",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "instructions"
+      ],
+      "title": "AgentConfig",
+      "type": "object"
+    },
+    "ExecutionBudget": {
+      "additionalProperties": false,
+      "properties": {
+        "deadline_epoch_ms": {
+          "exclusiveMinimum": 0,
+          "title": "Deadline Epoch Ms",
+          "type": "integer"
+        },
+        "max_delegation_depth": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Max Delegation Depth",
+          "type": "integer"
+        },
+        "max_tool_rounds": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Max Tool Rounds",
+          "type": "integer"
+        },
+        "remaining_llm_calls": {
+          "maximum": 50,
+          "minimum": 0,
+          "title": "Remaining Llm Calls",
+          "type": "integer"
+        },
+        "remaining_tool_calls": {
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Remaining Tool Calls",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_delegation_depth",
+        "remaining_llm_calls",
+        "remaining_tool_calls",
+        "max_tool_rounds",
+        "deadline_epoch_ms"
+      ],
+      "title": "ExecutionBudget",
+      "type": "object"
+    },
+    "ExecutionContext": {
+      "additionalProperties": false,
+      "description": "Identity, tenant and permission facts. Originates in Django only.",
+      "properties": {
+        "agent_config": {
+          "$ref": "#/$defs/AgentConfig"
+        },
+        "agent_version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Version"
+        },
+        "allowed_capabilities": {
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Allowed Capabilities",
+          "type": "array"
+        },
+        "conversation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conversation Id"
+        },
+        "embedding_model_key": {
+          "default": "",
+          "maxLength": 100,
+          "title": "Embedding Model Key",
+          "type": "string"
+        },
+        "knowledge_base_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Knowledge Base Ids",
+          "type": "array"
+        },
+        "organisation_id": {
+          "format": "uuid",
+          "title": "Organisation Id",
+          "type": "string"
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Id"
+        }
+      },
+      "required": [
+        "organisation_id",
+        "agent_config"
+      ],
+      "title": "ExecutionContext",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "agent_id": {
+      "pattern": "^[a-z][a-z0-9-]{2,63}$",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "budget": {
+      "$ref": "#/$defs/ExecutionBudget"
+    },
+    "context": {
+      "$ref": "#/$defs/ExecutionContext"
+    },
+    "contract_version": {
+      "const": "1.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "correlation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "execution_id": {
+      "format": "uuid",
+      "title": "Execution Id",
+      "type": "string"
+    },
+    "message": {
+      "maxLength": 10000,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    },
+    "parent_execution_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Execution Id"
+    },
+    "root_execution_id": {
+      "format": "uuid",
+      "title": "Root Execution Id",
+      "type": "string"
+    },
+    "task_payload": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Task Payload"
+    }
+  },
+  "required": [
+    "contract_version",
+    "execution_id",
+    "root_execution_id",
+    "correlation_id",
+    "agent_id",
+    "context",
+    "budget",
+    "message"
+  ],
+  "title": "AgentRequest",
+  "type": "object"
+}

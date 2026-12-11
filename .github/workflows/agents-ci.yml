@@ -1,0 +1,82 @@
+name: Agents CI
+
+# Ruff lint, ruff format check, mypy and pytest with coverage for the shared contracts
+# package and both agent services. Runs the same commands as scripts/run-agent-tests.ps1.
+# The support agent's integration tests skip themselves when no database is reachable.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - dev
+      - main
+      - test
+      - prod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agents:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - packages/agent-contracts
+          - agents/platform-planner
+          - agents/customer-support-agent
+
+    env:
+      # Placeholders for tests that build Settings. Nothing connects to AWS or Redis.
+      AI_INTERNAL_TOKEN: ci-only-internal-token-0123456789
+      AI_BEDROCK_MODEL_ID: ci-only-model
+      AI_BEDROCK_REGION: eu-west-2
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            packages/agent-contracts/pyproject.toml
+            agents/*/requirements/*.txt
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          case "${{ matrix.project }}" in
+            packages/agent-contracts) pip install -e ".[dev]" ;;
+            agents/customer-support-agent)
+              pip install -r requirements/dev.txt -r requirements/test.txt ;;
+            *) pip install -r requirements/dev.txt ;;
+          esac
+
+      - name: Ruff lint
+        run: python -m ruff check .
+
+      - name: Ruff format check
+        run: python -m ruff format --check .
+
+      - name: Mypy
+        run: python -m mypy src
+
+      - name: Tests with coverage
+        run: |
+          if [ "${{ matrix.project }}" = "packages/agent-contracts" ]; then
+            python -m pytest -o pythonpath=src --cov=agent_contracts
+          else
+            python -m pytest --cov=src
+          fi
