@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     "permissions",
     "agents",
     "knowledge",
+    "integrations",
 ]
 
 MIDDLEWARE = [
@@ -230,4 +231,11 @@ KNOWLEDGE_FILE_GRACE_HOURS = int(env_str("KNOWLEDGE_FILE_GRACE_HOURS", "24"))
 KNOWLEDGE_EMBED_TOKEN_BUDGET_PER_ORG_PER_DAY = int(
     env_str("KNOWLEDGE_EMBED_TOKEN_BUDGET_PER_ORG_PER_DAY", "500000")
 )
-AI_SERVICE_BASE_URL = env_str("AI_SERVICE_BASE_URL", "http://ai:8001")
+AI_SERVICE_BASE_URL = env_str("AI_SERVICE_BASE_URL", "http://customer-support-agent:8001")
+
+# Integration credentials (Task 8.11). The database stores only an opaque reference; the
+# secret itself lives in the secret store. "memory" is for local development and tests only
+# and is refused in production settings.
+CREDENTIAL_STORE_BACKEND = env_str("CREDENTIAL_STORE_BACKEND", "memory")
+CREDENTIAL_STORE_PREFIX = env_str("CREDENTIAL_STORE_PREFIX", "sharppace/dev/integrations")
+CREDENTIAL_STORE_REGION = os.environ.get("CREDENTIAL_STORE_REGION", "")

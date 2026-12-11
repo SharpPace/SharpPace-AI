@@ -36,6 +36,17 @@ If sources conflict, stop and report the conflict. Do not pick one silently.
 
 The roadmap governs backend work. It differs from the Amos packs, which describe direct TDD in the IDE.
 
+**Exception: Phases 8 and 9 (owner and company decision, 2026-12-11).** Phase 8 (agent tools and integrations) was reviewed again and changed heavily, so for Phases 8 and 9 only, Claude may write and edit backend application code directly in the IDE (Django and FastAPI), not only tests. Everything else in this section and the rest of this file still applies, with these changes:
+
+- Steps 6 and 7 (a full-code proposal file, then `AWAITING PROJECT-OWNER APPROVAL`) and the "tests are the only backend files I may create or edit" rule in step 4 do not apply to Phase 8 and 9 tasks. Claude still writes a short plan per task first: behaviour, files, cases, security and permission cases. For a task with an open decision (section 3), Claude asks before building.
+- Still required: one task at a time, the source check in section 8a (Amos pack, Context7 at the pinned version, record sources and recommendations in the plan), tests written first and shown failing, then code written to make them pass. Never weaken or delete a valid test, and never weaken a security check.
+- Relaxed for Phases 8 and 9 (owner decision, 2026-12-11): Claude may generate and apply Django migrations (step 10) and add dependencies (section 9) without waiting for approval. Each task's plan must still state the schema change and its rollback, and each new dependency with its pinned version and reason, and `docs/engineering/task-status.md` must record them. New dependencies must be justified by Context7 or the pack docs, and must not conflict with a fixed decision (section 2).
+- Still required: owner approval for Terraform and cloud changes (section 7) and any change to a fixed decision (section 2).
+- **Tests first, per task.** For each task, write all of that task's RED tests first (behaviour, security, permission, cross-tenant, failure and edge cases), run them, and show them failing for the right reason. Only then write the code. Do not write code before the task's RED tests exist, and do not start the next task's tests until the current task is green and its bookkeeping is done.
+- Claude reports actual test results (command, discovered, passed, failed, skipped, reasons) and updates `docs/engineering/task-status.md` in the same change.
+- The one-task-at-a-time rule stays: do not start the next task until the current one is tested and its bookkeeping is done.
+- This exception ends after Phase 9. From Phase 10 on, steps 4 to 9 apply as written.
+
 **One task at a time.** Work on exactly one task at a time, and write exactly one proposal per task, as in Phase 1. Do not write consolidated, phase-wide, or multi-task proposals, and do not start the next task or draft its proposal until the current task is approved, incorporated, tested, and its §9 bookkeeping is done. The proposal for the open task is the only file in `docs/engineering/proposals/`. Write every file in full, flat — no placeholders or ellipses — with the code, the recommendations, and the test-mapping table for that task (see step 6).
 
 1. Identify the phase and task. Do not start a different task without permission.
@@ -75,7 +86,7 @@ Frontend:
 Backend (Django and FastAPI):
 - Shared behaviour lives in one place: a base viewset or mixin for common CRUD, a single permission class per rule (tenant, role, object ownership), and one tenant-scoping queryset helper. Views only wire request, permission, serializer, and service together.
 - Business logic lives in service modules, not in views or serializers. Serializers validate input and shape output only.
-- Folder structure follows `docs/engineering/phases/phase-00-development-foundation/phase-00-spec.md`, Part A and the Amos pack for the framework. Django features are flat apps under `backend/app/`, each with `models.py`, `views.py`, `serializers.py`, `services.py`, and a `tests/` package. FastAPI features are vertical slices under `ai/src/modules/`. Do not add a new top-level folder without a plan.
+- Folder structure follows `docs/engineering/phases/phase-00-development-foundation/phase-00-spec.md`, Part A and the Amos pack for the framework. Django features are flat apps under `backend/app/`, each with `models.py`, `views.py`, `serializers.py`, `services.py`, and a `tests/` package. FastAPI features are vertical slices under `agents/<agent>/src/modules/` (for example `agents/customer-support-agent/src/modules/`), and shared contracts live in `packages/agent-contracts/`. Do not add a new top-level folder without a plan.
 - Duplicate or near-duplicate code in a change is a defect. Refactor to a shared helper in the same change, and keep behaviour and tests unchanged.
 
 ## 6. Security rules (apply to every change)

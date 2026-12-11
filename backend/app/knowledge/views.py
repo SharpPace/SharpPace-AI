@@ -10,19 +10,19 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
-from rest_framework.exceptions import AuthenticationFailed, NotFound
+from rest_framework.exceptions import NotFound
 from rest_framework.generics import GenericAPIView
 from rest_framework.parsers import MultiPartParser
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from core import authorization
+from core.internal_auth import InternalView
 from core.permissions import require_permission
 from core.tenancy import get_tenant_object_or_404
 from core.throttles import TENANT_WRITE_THROTTLES
 from knowledge import services
-from knowledge.internal_auth import InternalAuthError, verify_internal_request
+from knowledge.internal_auth import verify_internal_request
 from knowledge.models import (
     KnowledgeBase,
     KnowledgeDocument,
@@ -240,22 +240,10 @@ class SourceDestroyView(GenericAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class _InternalView(APIView):
-    """Base for signed, session-less internal endpoints. Verifies before any DB read."""
+class _InternalView(InternalView):
+    """Signed, session-less internal endpoint. Verification keeps the knowledge nonce hook."""
 
-    authentication_classes: list = []
-    permission_classes = [AllowAny]
-
-    def _verify(self, request):
-        try:
-            verify_internal_request(
-                method=request.method,
-                path=request.path,
-                headers=request.META,
-                body=request.body,
-            )
-        except InternalAuthError as exc:
-            raise AuthenticationFailed("invalid internal signature") from exc
+    verify_function = staticmethod(verify_internal_request)
 
 
 class InternalJobPayloadView(_InternalView):

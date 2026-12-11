@@ -4,7 +4,7 @@ Hosts two kinds of work:
   * the Django beat sweepers (outbox re-dispatch, stale-job timeout) and
   * is the producer that sends ingestion/purge messages to the AI queue by name.
 
-It does NOT import AI tasks. The AI worker (ai/src/.../ingestion/worker.py) is a
+It does NOT import AI tasks. The AI worker (agents/customer-support-agent/src/.../ingestion/worker.py) is a
 separate Celery app on the same broker that consumes the `knowledge_ingestion`
 queue. Django consumes only its own `celery` default queue for the sweepers.
 """

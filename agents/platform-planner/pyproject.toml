@@ -1,0 +1,48 @@
+[project]
+name = "sharppace-platform-planner"
+version = "0.1.0"
+description = "SharpPace platform planner: stateless internal orchestrator for specialist agents"
+requires-python = ">=3.12,<3.13"
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+pythonpath = [".", "../../packages/agent-contracts/src"]
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "--strict-markers -ra"
+filterwarnings = [
+    "error",
+    # Upstream: fastapi 0.165.0 imports opentelemetry._logs, which warns (opentelemetry 1.46.0+).
+    "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["unit: fast tests with no network"]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+omit = ["*/tests/*"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+check_untyped_defs = true
+warn_unused_ignores = true
+ignore_missing_imports = true

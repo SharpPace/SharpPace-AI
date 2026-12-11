@@ -1,0 +1,42 @@
+[
+  {
+    "name": "post-basic",
+    "secret": "contract-test-secret-0123456789abcdef-v1",
+    "method": "POST",
+    "path": "/api/v1/orchestrate",
+    "timestamp": 1760000000,
+    "nonce": "nonce-0001",
+    "body": "{\"message\":\"hello\"}",
+    "signature": "be083d7b8e3ee02b19ac2de1adfee1ccd397c577571046ebb72597bf75b5f501"
+  },
+  {
+    "name": "lowercase-method",
+    "secret": "contract-test-secret-0123456789abcdef-v1",
+    "method": "post",
+    "path": "/api/v1/agent/execute",
+    "timestamp": 1760000001,
+    "nonce": "nonce-0002",
+    "body": "{\"a\":1}",
+    "signature": "bc507cc5faa65975b092cb2ceb714ad26b497b7a8461ed0c4b474574f9e6c9c3"
+  },
+  {
+    "name": "empty-body",
+    "secret": "contract-test-secret-0123456789abcdef-v1",
+    "method": "GET",
+    "path": "/health",
+    "timestamp": 1760000002,
+    "nonce": "nonce-0003",
+    "body": "",
+    "signature": "dea358ddf2cd96b3fcc83a9fe579dfd47566b4d3a080ac706875c99a4b8337d2"
+  },
+  {
+    "name": "unicode-body",
+    "secret": "contract-test-secret-0123456789abcdef-v1",
+    "method": "POST",
+    "path": "/api/v1/orchestrate",
+    "timestamp": 1760000003,
+    "nonce": "nonce-0004",
+    "body": "{\"message\":\"café ☃\"}",
+    "signature": "880c91bfdfb549c4f6fef1b8f9c959df4b6c3b1e27beffa2658cc03fd8ddd53c"
+  }
+]

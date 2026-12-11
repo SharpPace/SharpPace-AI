@@ -59,6 +59,13 @@ class DomainValidationError(DomainError):
     code = "validation_error"
 
 
+class DomainServiceUnavailableError(DomainError):
+    """A dependency such as the secret store is down. Maps to HTTP 503. The message is generic."""
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    code = "service_unavailable"
+
+
 def _domain_response(exc):
     """Return the standard body for a domain exception."""
     return Response({"detail": str(exc), "code": exc.code}, status=exc.status_code)

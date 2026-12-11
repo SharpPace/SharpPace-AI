@@ -11,7 +11,7 @@ The second group describes purge behaviour that is not yet implemented:
 document delete, organisation purge, and deleting stored files after
 KNOWLEDGE_FILE_GRACE_HOURS. These tests fail until the owner incorporates them,
 which is the expected red state. The purge task on the AI side is tested in
-ai/tests/unit/test_purge_consumer.py.
+agents/customer-support-agent/tests/unit/test_purge_consumer.py.
 
 Organisations are created through `helpers.make_org`, never by importing the
 organisations app (core/tests/test_app_structure.py forbids cross-domain imports).

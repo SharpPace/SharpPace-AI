@@ -30,3 +30,8 @@ STORAGES["default"] = {
         "signature_version": "s3v4",
     },
 }
+
+# Integration credentials live in AWS Secrets Manager in production (Task 8.11).
+CREDENTIAL_STORE_BACKEND = "aws"
+CREDENTIAL_STORE_PREFIX = env_str("CREDENTIAL_STORE_PREFIX", "sharppace/prod/integrations")  # noqa: F405
+CREDENTIAL_STORE_REGION = os.environ.get("CREDENTIAL_STORE_REGION") or env_str("AWS_S3_REGION")  # noqa: F405
