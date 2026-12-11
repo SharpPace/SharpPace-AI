@@ -1,0 +1,112 @@
+{
+  "$defs": {
+    "CatalogueEntry": {
+      "additionalProperties": false,
+      "description": "One deployed agent as the planner reports it. Never includes the base URL.",
+      "properties": {
+        "agent_id": {
+          "pattern": "^[a-z][a-z0-9-]{2,63}$",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "contract_version": {
+          "const": "1.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "declared_capabilities": {
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Declared Capabilities",
+          "type": "array"
+        },
+        "effective_capabilities": {
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Effective Capabilities",
+          "type": "array"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "last_checked_epoch_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Checked Epoch Ms"
+        },
+        "last_error_code": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Error Code"
+        },
+        "state": {
+          "enum": [
+            "healthy",
+            "degraded",
+            "unhealthy",
+            "disabled",
+            "unknown"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent_id",
+        "enabled",
+        "state",
+        "contract_version",
+        "declared_capabilities",
+        "effective_capabilities"
+      ],
+      "title": "CatalogueEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "agents": {
+      "items": {
+        "$ref": "#/$defs/CatalogueEntry"
+      },
+      "maxItems": 20,
+      "title": "Agents",
+      "type": "array"
+    },
+    "contract_version": {
+      "const": "1.0",
+      "title": "Contract Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_version",
+    "agents"
+  ],
+  "title": "CatalogueResponse",
+  "type": "object"
+}

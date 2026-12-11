@@ -5,7 +5,7 @@
 
 All models must follow the approved ERD and tenant model.
 
-**Scope (decision OB-1, owner-approved 2026-12-09).** Phase 4 covers the `agents` app (tasks 4.01–4.03), the domain audit event in the `audit` app (4.14) and model relationship verification (4.15). Tasks 4.04–4.13 moved to later phases so that each domain is built in the phase that owns it. Their full text is kept in the target phase file, with the original task number, so traceability is preserved. Approved designs are in `docs/engineering/proposals/phase-04-consolidated-proposal.md`; the review record is in `phase-04-spec.md` in this folder. Status is kept only in `docs/engineering/task-status.md`.
+**Scope (decision OB-1, owner-approved 2026-12-09).** Phase 4 covers the `agents` app (tasks 4.01–4.03), the domain audit event in the `audit` app (4.14) and model relationship verification (4.15). Tasks 4.04–4.13 moved to later phases so that each domain is built in the phase that owns it. Their full text is kept in the target phase file, with the original task number, so traceability is preserved. Approved designs are in `docs/engineering/phases/phase-04-core-business-domain/phase-04-consolidated-proposal.md`; the review record is in `phase-04-spec.md` in this folder. Status is kept only in `docs/engineering/task-status.md`.
 
 ### Task 4.01 — Agent model
 

@@ -144,11 +144,11 @@ def test_no_business_app_is_registered_in_phase_1():
     # `organisations` is the approved Phase 3 app (Task 3.01), so it is not listed here either.
     # `permissions` is the approved Phase 3 app (Task 3.04), so it is not listed here either.
     # `agents` is the approved Phase 4 app (Task 4.01), so it is not listed here either.
+    # `knowledge` is the approved Phase 7 app (Task 4.04, proposal section 4.1), so it is not listed here either.
+    # `integrations` is the approved Phase 8 app (Task 4.13), so it is not listed here either.
     business = {
-        "knowledge",
         "conversations",
         "support",
-        "integrations",
         "analytics",
     }
     registered = {app.split(".")[-1] for app in settings.INSTALLED_APPS}

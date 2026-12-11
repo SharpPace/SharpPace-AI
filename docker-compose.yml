@@ -24,7 +24,7 @@ services:
   redis:
     image: redis:8.12.0
     restart: unless-stopped
-    command: [ "redis-server", "--appendonly", "yes", "--save", "60", "1" ]
+    command: [ "redis-server", "--appendonly", "yes", "--save", "60", "1", "--maxmemory-policy", "noeviction" ]
     ports:
       - "127.0.0.1:6379:6379"
     volumes:
@@ -83,6 +83,113 @@ services:
         timeout: 3s
         retries: 10
         start_period: 10s
+
+  customer-support-agent:
+    profiles: [ "app" ]
+    build: { context: ., dockerfile: agents/customer-support-agent/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AI_CELERY_BROKER_URL: redis://redis:6379/0
+      AI_KNOWLEDGE_NONCE_REDIS_URL: redis://redis:6379/1
+      AI_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      AI_CORE_API_BASE_URL: http://django:8000
+      AI_KNOWLEDGE_ENABLED: "true"
+      # Hop 2: the planner signs with this key (separate from AI_INTERNAL_TOKEN).
+      AI_PLANNER_TO_AGENT_KEYS: '{"k1":"${PLANNER_TO_AGENT_KEY}"}'
+    # Loopback only, for host-run Django's knowledge admin calls (owner decision Q-2).
+    ports: [ "127.0.0.1:8001:8001" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [ sharppace_dev ]
+
+  platform-planner:
+    profiles: [ "app" ]
+    build: { context: ., dockerfile: agents/platform-planner/Dockerfile }
+    restart: unless-stopped
+    # No env_file: the planner is stateless and gets only its own settings, so it never
+    # sees database, broker or provider credentials.
+    environment:
+      PLANNER_DJANGO_TO_PLANNER_KEYS: '{"k1":"${DJANGO_TO_PLANNER_KEY}"}'
+      PLANNER_PLANNER_TO_AGENT_KEYS: '{"k1":"${PLANNER_TO_AGENT_KEY}"}'
+      PLANNER_CUSTOMER_SUPPORT_AGENT_URL: http://customer-support-agent:8001
+      PLANNER_NONCE_REDIS_URL: redis://redis:6379/2
+    ports: [ "127.0.0.1:8002:8002" ]
+    depends_on:
+      customer-support-agent: { condition: service_started }
+      redis: { condition: service_healthy }
+    networks: [ sharppace_dev ]
+
+  django-worker:
+    profiles: [ "app" ]
+    build: { context: ./backend/app, dockerfile: Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: app_settings.settings.dev
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    command: >
+      sh -c "python manage.py wait_for_db &&
+             celery -A app_settings worker -Q celery -l info --concurrency 2"
+    volumes: [ "./backend/app:/app" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [ sharppace_dev ]
+
+  django-beat:
+    profiles: [ "app" ]
+    build: { context: ./backend/app, dockerfile: Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: app_settings.settings.dev
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    command: >
+      sh -c "python manage.py wait_for_db &&
+             celery -A app_settings beat -l info"
+    volumes: [ "./backend/app:/app" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [ sharppace_dev ]
+
+  customer-support-worker:
+    profiles: [ "app" ]
+    build: { context: ., dockerfile: agents/customer-support-agent/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AI_CELERY_BROKER_URL: redis://redis:6379/0
+      AI_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      AI_CORE_API_BASE_URL: http://django:8000
+    command: >
+      sh -c "celery -A src.modules.knowledge.ingestion.worker:celery_app
+             worker -Q knowledge_ingestion -l info --concurrency 2"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [ sharppace_dev ]
+
+  customer-support-beat:
+    profiles: [ "app" ]
+    build: { context: ., dockerfile: agents/customer-support-agent/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AI_CELERY_BROKER_URL: redis://redis:6379/0
+      AI_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      AI_CORE_API_BASE_URL: http://django:8000
+    command: >
+      sh -c "celery -A src.modules.knowledge.ingestion.worker:celery_app
+             beat -l info"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [ sharppace_dev ]
 
 volumes:
   postgres_data:

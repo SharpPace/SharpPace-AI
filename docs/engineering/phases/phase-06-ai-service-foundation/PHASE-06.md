@@ -126,7 +126,7 @@ Test:
 
 ## Phase 6 close-out record
 
-**Status:** Completed with open items. Tasks 6.01–6.08 are GREEN in `docs/engineering/task-status.md`. Source of the per-task approvals: `docs/engineering/proposals/phase-06-consolidated-proposal.md`.
+**Status:** Completed with open items. Tasks 6.01–6.08 are GREEN in `docs/engineering/task-status.md`. Source of the per-task approvals: `docs/engineering/phases/phase-06-ai-service-foundation/phase-06-consolidated-proposal.md`.
 
 **Evidence (2026-12-10):**
 

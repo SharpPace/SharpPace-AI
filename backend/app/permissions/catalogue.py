@@ -62,6 +62,7 @@ _KEYS = [
     ("agents.configure", "Configure an agent."),
     ("agents.publish", "Publish or activate an agent version."),
     ("agents.pause", "Pause an agent."),
+    ("knowledge.create", "Create a knowledge base."),
     ("knowledge.view", "View knowledge sources and documents."),
     ("knowledge.source_create", "Register a knowledge source."),
     ("knowledge.ingest", "Trigger knowledge ingestion."),

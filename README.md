@@ -79,28 +79,33 @@ The last command applies formatting. The first two only report.
 
 Do not run `makemigrations` in the shared branch without approval. Migrations are proposed in Markdown first (`CLAUDE.md` §4, step 10). Django's built-in migrations apply on first use of the database.
 
-## AI service commands
+## Agent services commands
 
-The AI service (FastAPI + LangGraph) lives in `ai/`. It uses its own virtual environment at `ai/.venv`. It has no database, so no Compose services are needed to test it.
+SharpPace runs as a small multi-agent platform. Django calls the **platform planner**, which delegates to specialist agents. Each project has its own tests and, for the agents, its own virtual environment.
 
-### Run the AI tests
+| Project | Path | Role |
+|---|---|---|
+| Agent contracts | `packages/agent-contracts` | Versioned schemas, HMAC signing and replay helpers shared by the services |
+| Platform planner | `agents/platform-planner` | Stateless FastAPI service: routes a request to an enabled agent. No database |
+| Customer support agent | `agents/customer-support-agent` | FastAPI + LangGraph agent: knowledge retrieval, grounded answers, ingestion worker |
 
-```
-.\scripts\run-ai-tests.ps1
-.\scripts\run-ai-tests.ps1 tests/unit -v
-```
+The support agent uses its own virtual environment at `agents/customer-support-agent/.venv`. It needs no Compose services for its unit tests.
 
-The script runs pytest with coverage from `ai/`. Coverage must stay at or above 80% (`fail_under` in `ai/pyproject.toml`).
-
-### Run the AI server locally
-
-The service needs `AI_*` settings. Copy them from `.env.example` into your local `.env`, and set `AI_INTERNAL_TOKEN` to a value of at least 16 characters. Do not commit real values. Then:
+### Run the agent tests
 
 ```
-cd ai
-.\.venv\Scripts\python.exe -m uvicorn src.main:create_app --factory --host 127.0.0.1 --port 8001
+.\scripts\run-agent-tests.ps1                         # all three projects
+.\scripts\run-agent-tests.ps1 -Project customer-support-agent tests/unit -v
 ```
 
-Liveness: `http://127.0.0.1:8001/health`. Readiness: `http://127.0.0.1:8001/health/ready`.
+Each project enforces its own coverage floor in its `pyproject.toml` (`fail_under`).
 
-The AI service is not in `docker-compose.yml` yet. `ai/Dockerfile` exists but is not wired into Compose. Real Bedrock calls need the model ID and region confirmed first (open decision D-5).
+### Run the services locally
+
+Copy the settings from `.env.example` into your local `.env`. Set `AI_INTERNAL_TOKEN`, `DJANGO_TO_PLANNER_KEY` and `PLANNER_TO_AGENT_KEY` to three different values (the two hop keys must be at least 32 bytes). Do not commit real values. With Compose:
+
+```
+docker compose --profile app up -d platform-planner customer-support-agent
+```
+
+Planner liveness: `http://127.0.0.1:8002/health`. Support agent liveness: `http://127.0.0.1:8001/health`; readiness: `http://127.0.0.1:8001/health/ready`. Both ports are bound to loopback only. Django's knowledge admin routes (domain check, purge, refresh) call the support agent directly; this is the one documented exception to "Django calls only the planner". Real Bedrock calls need the model ID and region confirmed first (open decision D-5).

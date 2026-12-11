@@ -1,6 +1,6 @@
 # Phase 4 — Core Business Domain: Specification Record
 
-Scope and decisions are in `docs/engineering/proposals/phase-04-consolidated-proposal.md` (approved 2026-12-09, OB-1, OB-2, OD-1 to OD-7). This file records what was built and verified.
+Scope and decisions are in `docs/engineering/phases/phase-04-core-business-domain/phase-04-consolidated-proposal.md` (approved 2026-12-09, OB-1, OB-2, OD-1 to OD-7). This file records what was built and verified.
 
 ## Task status summary
 

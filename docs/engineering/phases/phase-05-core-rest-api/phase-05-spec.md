@@ -1,7 +1,7 @@
 # Phase 5 — Core REST API: specification record
 
 **Status:** Completed (2026-12-10) for Tasks 5.01 to 5.05, 5.11 and 5.12.
-**Scope and decisions:** `docs/engineering/proposals/phase-05-consolidated-proposal.md` (scope P5-S1, P5-E1, P5-G1; open decisions O-1 to O-6, approved 2026-12-10).
+**Scope and decisions:** `docs/engineering/phases/phase-05-core-rest-api/phase-05-consolidated-proposal.md` (scope P5-S1, P5-E1, P5-G1; open decisions O-1 to O-6, approved 2026-12-10).
 **Coverage fix:** approved and applied 2026-12-10. The proposal file was removed after application; this record and the Verification section below hold what it changed.
 This file records what was built and verified. Status lives only in `docs/engineering/task-status.md`.
 

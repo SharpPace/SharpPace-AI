@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "Stable error body for contract-level failures. Fixed code, no exception text.",
+  "properties": {
+    "contract_version": {
+      "const": "1.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "correlation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "error_code": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Error Code",
+      "type": "string"
+    },
+    "message": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_version",
+    "error_code",
+    "message",
+    "correlation_id"
+  ],
+  "title": "ErrorEnvelope",
+  "type": "object"
+}

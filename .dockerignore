@@ -1,0 +1,21 @@
+# Build context for the agent images is the repository root (see agents/*/Dockerfile).
+# Keep secrets, local environments and history out of the context.
+.env
+.env.*
+!.env.example
+.git
+.github
+.idea
+.claude
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.coverage
+node_modules
+frontend
+backend
+docs
+infrastructure
