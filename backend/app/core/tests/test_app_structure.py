@@ -42,6 +42,8 @@ INSTALLED_PROJECT_APPS = {
     "agents",
     "knowledge",
     "integrations",
+    "conversations",
+    "support",
 }
 
 # Approved map (proposal section 4). Only the first two exist; the rest are
@@ -105,19 +107,86 @@ def test_every_approved_app_has_responsibility_recorded_in_phase_01():
     assert missing == set()
 
 
+def _cross_app_imports(source, app):
+    """Return the dotted modules in `source` that one domain app imports from another.
+
+    Owner decision 2026-12-11 (Phase 9): a domain app may import another domain
+    app's `services` module (its public API). Its models, serializers, views and
+    everything else stay private. Covers `from x.y import z`, `from x import y`
+    and `import x.y`.
+    """
+    found = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            modules = [node.module]
+            # `from conversations import models` imports the module `conversations.models`.
+            modules += [f"{node.module}.{alias.name}" for alias in node.names]
+        elif isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        else:
+            continue
+        for module in modules:
+            if module.split(".")[0] in DOMAIN_APPS and module.split(".")[0] != app:
+                found.append(module)
+    return found
+
+
+def _is_public_api_import(module):
+    parts = module.split(".")
+    return len(parts) >= 2 and parts[1] == "services"
+
+
 @pytest.mark.unit
-def test_no_domain_app_imports_another_domain_apps_models():
+def test_no_domain_app_imports_another_domain_apps_internals():
     # Vacuous until domain apps exist; it runs against real code once they do.
     violations = []
     for app in _local_app_folders() & DOMAIN_APPS:
         for py_file in (APP_ROOT / app).rglob("*.py"):
-            tree = ast.parse(py_file.read_text(encoding="utf-8"))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom) and node.module:
-                    target = node.module.split(".")[0]
-                    if target in DOMAIN_APPS and target != app:
-                        violations.append(f"{py_file.relative_to(APP_ROOT)} -> {target}")
+            for module in _cross_app_imports(py_file.read_text(encoding="utf-8"), app):
+                if module.split(".")[0] in DOMAIN_APPS and not _is_public_api_import(module):
+                    # `from conversations import services` arrives as the bare package
+                    # plus the alias; the bare package alone is not a violation.
+                    if module.count(".") == 0:
+                        continue
+                    violations.append(f"{py_file.relative_to(APP_ROOT)} -> {module}")
     assert violations == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from conversations.services import append_message",
+        "from conversations import services",
+        "import conversations.services",
+    ],
+)
+def test_services_import_is_the_allowed_public_api(source):
+    modules = _cross_app_imports(source, "support")
+    assert modules
+    assert all(_is_public_api_import(m) or m == "conversations" for m in modules)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from conversations.models import Conversation",
+        "from conversations import models",
+        "import conversations.models",
+        "from conversations.serializers import X",
+        "from conversations.views import X",
+        "from conversations.tests.helpers import make_org",
+    ],
+)
+def test_other_internals_stay_forbidden(source):
+    modules = _cross_app_imports(source, "support")
+    assert any(m.count(".") >= 1 and not _is_public_api_import(m) for m in modules)
+
+
+@pytest.mark.unit
+def test_importing_your_own_app_is_never_a_violation():
+    assert _cross_app_imports("from support.models import SupportTicket", "support") == []
 
 
 @pytest.mark.unit

@@ -9,7 +9,7 @@ approval; the owner may change any of them, and the tests change with them):
 
 - P4: keys are `<resource>.<action>`, split on the first dot. `knowledge.source_create`
   replaces the dotted `knowledge.source.create` form.
-- P5: the canonical catalogue is 45 keys in `permissions/catalogue.py` (44 + knowledge.create, P7-OD3).
+- P5: the canonical catalogue is 48 keys in `permissions/catalogue.py` (44 + knowledge.create P7-OD3 + three support.* keys, Phase 9).
 - P6: `is_delegable=False` only for permissions.assign, roles.assign,
   billing.view, billing.manage. DELEGABLE_KEYS is derived from the catalogue.
 - P3: risk levels. High: members.remove, roles.assign, permissions.assign,
@@ -65,10 +65,10 @@ def _by_key():
 
 
 @pytest.mark.unit
-def test_catalogue_has_exactly_45_keys():
-    # 45 after P7-OD3 added knowledge.create (Phase 7, Appendix A.3).
-    assert len(PERMISSION_CATALOGUE) == 45
-    assert len(PERMISSION_KEYS) == 45
+def test_catalogue_has_exactly_48_keys():
+    # 45 after P7-OD3 (knowledge.create); 48 after Phase 9 (support.view, support.create, support.update).
+    assert len(PERMISSION_CATALOGUE) == 48
+    assert len(PERMISSION_KEYS) == 48
 
 
 @pytest.mark.unit

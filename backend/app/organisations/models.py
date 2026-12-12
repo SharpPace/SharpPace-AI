@@ -90,6 +90,8 @@ class OrganisationMembership(BaseModel):
                 fields=["organisation", "user"],
                 name="organisation_membership_unique",
             ),
+            # FK target for Conversation.assigned_to composite FK (OB-2, Task 4.08).
+            UniqueConstraint(fields=["organisation", "id"], name="org_membership_org_id_key"),
             CheckConstraint(
                 condition=Q(status__in=["active", "suspended", "revoked", "expired"]),
                 name="organisation_membership_status_valid",

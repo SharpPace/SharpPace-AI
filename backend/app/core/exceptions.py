@@ -59,6 +59,13 @@ class DomainValidationError(DomainError):
     code = "validation_error"
 
 
+class DomainRateLimitError(DomainError):
+    """A per-tenant budget is used up. Maps to HTTP 429."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "rate_limited"
+
+
 class DomainServiceUnavailableError(DomainError):
     """A dependency such as the secret store is down. Maps to HTTP 503. The message is generic."""
 
